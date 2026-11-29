@@ -473,8 +473,11 @@ async function prepararLector(est) {
   });
   return lector;
 }
-// Achica la foto y la pasa a gris. Si el fondo es oscuro (modo oscuro), la invierte.
-function cargarImagen(file) {
+// Abre la foto respetando cómo se tomó (vertical u horizontal)
+async function cargarImagen(file) {
+  if (window.createImageBitmap) {
+    try { return await createImageBitmap(file, { imageOrientation: "from-image" }); } catch (e) {}
+  }
   return new Promise((ok, mal) => {
     const url = URL.createObjectURL(file), img = new Image();
     img.onload = () => { URL.revokeObjectURL(url); ok(img); };
@@ -482,21 +485,41 @@ function cargarImagen(file) {
     img.src = url;
   });
 }
-function lienzoDe(img, modo) {
-  const max = 2400, k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
-  const c = document.createElement("canvas");
-  c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+// Prepara una versión de la foto: girada (0, 90, 180, 270) y "mejorada" (gris + contraste),
+// "binaria" (blanco y negro puro, bueno para fotos a otra pantalla) u "original".
+function lienzoDe(img, modo, giro = 0) {
+  const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
+  const max = 2400, k = Math.min(1, max / Math.max(W, H));
+  const w = Math.max(1, Math.round(W * k)), hh = Math.max(1, Math.round(H * k));
+  const lado = giro % 180 !== 0;
+  const c = document.createElement("canvas"); c.width = lado ? hh : w; c.height = lado ? w : hh;
   const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
-  g.drawImage(img, 0, 0, c.width, c.height);
+  g.translate(c.width / 2, c.height / 2); g.rotate(giro * Math.PI / 180);
+  g.drawImage(img, -w / 2, -hh / 2, w, hh); g.setTransform(1, 0, 0, 1, 0, 0);
   if (modo === "original") return c;
-  const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
-  let suma = 0;
-  for (let i = 0; i < p.length; i += 4) { const y = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2]; p[i] = y; suma += y; }
-  const invertir = suma / (p.length / 4) < 120;
-  for (let i = 0; i < p.length; i += 4) {
-    let y = invertir ? 255 - p[i] : p[i];
-    y = Math.max(0, Math.min(255, (y - 128) * 1.3 + 128));
-    p[i] = p[i + 1] = p[i + 2] = y;
+  const d = g.getImageData(0, 0, c.width, c.height), p = d.data, n = p.length / 4;
+  // gris tomando el canal más oscuro: el texto verde o azul sale más negro
+  const gris = new Uint8ClampedArray(n); let suma = 0;
+  for (let i = 0, j = 0; j < n; i += 4, j++) { const y = Math.min(p[i], p[i + 1], p[i + 2]) * 0.5 + (0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2]) * 0.5; gris[j] = y; suma += y; }
+  const invertir = suma / n < 120;
+  if (modo === "binaria") {
+    // umbral adaptativo: compara cada punto con el promedio de su zona (quita reflejos y sombras)
+    const cw = c.width, ch = c.height, r = Math.max(8, Math.round(Math.min(cw, ch) / 40));
+    const integ = new Float64Array((cw + 1) * (ch + 1));
+    for (let y = 0; y < ch; y++) { let fila = 0; for (let x = 0; x < cw; x++) { fila += gris[y * cw + x]; integ[(y + 1) * (cw + 1) + x + 1] = integ[y * (cw + 1) + x + 1] + fila; } }
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+      const x0 = Math.max(0, x - r), x1 = Math.min(cw, x + r + 1), y0 = Math.max(0, y - r), y1 = Math.min(ch, y + r + 1);
+      const area = (x1 - x0) * (y1 - y0);
+      const prom = (integ[y1 * (cw + 1) + x1] - integ[y0 * (cw + 1) + x1] - integ[y1 * (cw + 1) + x0] + integ[y0 * (cw + 1) + x0]) / area;
+      let v = gris[y * cw + x] < prom * 0.88 ? 0 : 255; if (invertir) v = 255 - v;
+      const i = (y * cw + x) * 4; p[i] = p[i + 1] = p[i + 2] = v;
+    }
+  } else {
+    for (let j = 0, i = 0; j < n; j++, i += 4) {
+      let y = invertir ? 255 - gris[j] : gris[j];
+      y = Math.max(0, Math.min(255, (y - 128) * 1.3 + 128));
+      p[i] = p[i + 1] = p[i + 2] = y;
+    }
   }
   g.putImageData(d, 0, 0);
   return c;
@@ -506,17 +529,20 @@ function lienzoDe(img, modo) {
 function textoSinIconos(data) {
   let texto = (data.text || "").trim();
   for (const w of data.words || []) {
-    if (!/^\d{5,}$/.test(w.text) || !w.symbols || w.symbols.length < 5) continue;
-    const s = w.symbols.map(x => ({ t: x.text, w: x.bbox.x1 - x.bbox.x0, h: x.bbox.y1 - x.bbox.y0 }));
+    // número seguido quizá de basura del icono, como "1933086900370]"
+    if (!/^\d{5,}\W{0,2}$/.test(w.text) || !w.symbols) continue;
+    const s = w.symbols.filter(x => /^\d$/.test(x.text)).map(x => ({ t: x.text, w: x.bbox.x1 - x.bbox.x0, h: x.bbox.y1 - x.bbox.y0 }));
+    if (s.length < 5) continue;
     const med = k => { const v = s.slice(0, -1).map(x => x[k]).sort((a, b) => a - b); return v[Math.floor(v.length / 2)]; };
     const mw = med("w"), mh = med("h");
     let fin = s.length;
     while (fin > 4 && (s[fin - 1].w > mw * 1.6 && s[fin - 1].h > mh * 1.15)) fin--;
-    if (fin < s.length) texto = texto.replace(w.text, w.text.slice(0, fin));
+    const limpio = s.slice(0, fin).map(x => x.t).join("");
+    if (limpio !== w.text) texto = texto.replace(w.text, limpio);
   }
   return texto;
 }
-const cuantosDatos = t => { const r = parsear(t); return [r.banco, r.tel, r.ced, r.monto, r.ref].filter(Boolean).length; };
+const cuantosDatos = t => { const r = parsear(t); return [r.banco, r.tel, r.ced, r.monto, r.ref, r.fecha].filter(Boolean).length; };
 async function leerFoto(file) {
   const est = $("estadoFoto"), btn = $("btnFoto");
   est.className = "estado"; btn.classList.add("ocupado");
@@ -526,17 +552,31 @@ async function leerFoto(file) {
     etapa = "imagen";
     const img = await cargarImagen(file);
     etapa = "lectura";
-    est.textContent = "Leyendo la foto…";
-    let texto = textoSinIconos((await w.recognize(lienzoDe(img, "mejorada"))).data);
-    // Si salió poco, se prueba otra vez con la foto tal cual
-    if (cuantosDatos(texto) < 3) {
-      est.textContent = "Probando otra vez con la foto original…";
-      const otro = textoSinIconos((await w.recognize(lienzoDe(img, "original"))).data);
-      if (cuantosDatos(otro) > cuantosDatos(texto) || (!texto && otro)) texto = otro;
+    // Se prueban varias versiones de la foto y se queda con la que da más datos
+    const intentos = [[0, "mejorada"], [0, "binaria"], [90, "mejorada"], [270, "mejorada"], [0, "original"], [90, "binaria"], [270, "binaria"], [180, "mejorada"], [90, "original"], [270, "original"]];
+    const leidos = []; let mejor = { texto: "", n: -1, giro: 0 };
+    for (let k = 0; k < intentos.length; k++) {
+      const [giro, modo] = intentos[k];
+      if (k > 0 && giro !== mejor.giro && mejor.n >= 4) continue;   // ya se sabe hacia dónde está derecha
+      est.textContent = k === 0 ? "Leyendo la foto…" : "Leyendo la foto… intento " + (k + 1);
+      const t = textoSinIconos((await w.recognize(lienzoDe(img, modo, giro))).data);
+      const n = cuantosDatos(t);
+      leidos.push({ texto: t, n });
+      if (n > mejor.n) mejor = { texto: t, n, giro };
+      if (mejor.n >= 6) break;
+    }
+    let texto = mejor.texto;
+    // Completa lo que falte con lo leído en los otros intentos
+    const r = parsear(texto);
+    // solo de lecturas buenas (4 datos o más), para no meter basura
+    for (const l of leidos.filter(x => x.n >= 4).sort((a, b) => b.n - a.n)) {
+      const o = parsear(l.texto);
+      for (const key of Object.keys(r)) if (!r[key] && o[key]) r[key] = o[key];
     }
     if (!texto) throw new Error("vacio");
     $("entrada").value = texto;
-    convertir();
+    $("ejemplo").hidden = true;
+    aplicar(r);
     const v = valores(), n = [v.banco, v.tel, v.ced, v.monto].filter(Boolean).length;
     est.textContent = n === 4 ? "Foto leída. Revisa los datos abajo."
       : n > 0 ? "Foto leída, pero faltan datos. Revísalos y complétalos abajo."
