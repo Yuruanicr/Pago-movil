@@ -266,11 +266,6 @@ details ul { padding-left: 18px; margin: 8px 0 0; }
       <textarea id="respaldo" placeholder="Pega aquí un respaldo para restaurar"></textarea>
       <div class="row"><button id="btnRestaurar" type="button">Restaurar</button></div>
     </details>
-    <details>
-      <summary>Datos para tu app (JSON)</summary>
-      <pre class="out" id="json"></pre>
-      <div class="row" style="margin-top:8px"><button id="btnCopiarJson" type="button">Copiar JSON</button></div>
-    </details>
   </section>
 
   <details>
@@ -283,7 +278,7 @@ details ul { padding-left: 18px; margin: 8px 0 0; }
       <li>En comprobantes ya hechos, también la referencia y la fecha.</li>
     </ul>
     <p>Nada sale de tu teléfono: ni el texto ni las fotos. Pegar texto funciona sin internet.</p>
-    <p>Versión 29-nov · 6</p>
+    <p>Versión 29-nov · 9</p>
   </details>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -525,7 +520,6 @@ function refrescar() {
   estado("st-ced", /^[VEJGP]\d{5,10}$/.test(v.ced)); estado("st-monto", !!v.monto);
   $("f-ref").hidden = !v.ref; $("f-fecha").hidden = !v.fecha;
   $("salida").textContent = textoPagar();
-  $("json").textContent = JSON.stringify(datosJson(), null, 2);
 }
 function aplicar(r) {
   sel.value = r.banco || ""; $("tel").value = r.tel || ""; $("ced").value = r.ced || "";
@@ -730,18 +724,34 @@ function usarQR(raw) {
   $("cajaGuardar").hidden = true; $("btnGuardar").hidden = false;
   const est = $("estadoFoto"); est.className = "estado";
   // Un QR que es solo un bloque largo de letras al azar (cifrado por el banco) no trae datos legibles
+  // QR dinámico (como el de Bancamiga): "bloque cifrado?merchantId=0172&strong_id=...&time_step=..."
+  const dinamico = raw.match(/^[A-Za-z0-9+/=_-]{20,}\?(.*merchantId=(\d{4}).*)$/);
+  if (dinamico) {
+    const cod = dinamico[2], banco = BANCOS.find(b => b[0] === cod);
+    $("ejemplo").hidden = true; $("entrada").value = raw;
+    aplicar({ banco: banco ? cod : "" });
+    est.className = "estado error";
+    est.textContent = "Este QR" + (banco ? " de " + banco[1] : "") + " trae los datos cifrados, así que solo lo lee la app del banco. "
+      + (banco ? "Lo único legible es el banco del negocio (" + banco[1] + "), ya quedó puesto. " : "")
+      + "Si el QR vino en una imagen con los datos escritos debajo, elígela con \"Elegir captura\" y se leen. Si no, pide teléfono y cédula, escríbelos abajo y guárdalo como contacto.";
+    setTimeout(() => $("salida").scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+    return "cifrado";
+  }
   const limpio = raw.replace(/\s/g, "");
   let legible = true;
   if (limpio.length >= 40 && /^[A-Za-z0-9+/=_?-]+$/.test(limpio)) {
     try { legible = /^[\x20-\x7e\r\n\t\u00c0-\u00ff]+$/.test(atob(limpio.replace(/[?]/g, "").replace(/-/g, "+").replace(/_/g, "/"))); } catch (e) { legible = false; }
   }
   const texto = legible ? textoDeQR(raw) : "", r = parsear(texto);
+  if (!/monto|total|amount|\bbs\b|bs\.|bol[ií]var/i.test(texto)) r.monto = "";
+  if (!/ref/i.test(texto)) r.ref = "";
+  r.fecha = /fecha|date/i.test(texto) ? r.fecha : "";
   $("ejemplo").hidden = true; $("entrada").value = raw; aplicar(r);
   if (!legible) {
     est.className = "estado error";
     est.textContent = "Este QR viene cifrado por el banco: solo la app del banco puede leerlo. Escanéalo desde tu app del banco, o escribe los datos a mano abajo y guárdalo como contacto.";
     setTimeout(() => $("salida").scrollIntoView({ behavior: "smooth", block: "center" }), 50);
-    return;
+    return "cifrado";
   }
   const n = [r.banco, r.tel, r.ced].filter(Boolean).length;
   if (n === 3) { est.textContent = "QR leído. Toca \"Guardar contacto\" abajo para guardarlo (por ejemplo \"Negocio X\")."; abrirGuardar(); }
@@ -749,9 +759,17 @@ function usarQR(raw) {
   else { est.className = "estado error"; est.textContent = "Este QR no trae los datos a la vista (algunos bancos los guardan cifrados). Arriba quedó lo que dice el QR. Si el negocio tiene los datos escritos, tómales una foto."; }
   setTimeout(() => $("salida").scrollIntoView({ behavior: "smooth", block: "center" }), 50);
 }
+// En fotos prueba varios tamaños: un QR grande y denso a veces solo se lee achicado
 function leerQRde(fuente, w, h, rapido) {
+  if (!rapido) {
+    for (const lado of [1200, 800, 1600, 600]) { const r = leerQRde1(fuente, w, h, lado, false); if (r) return r; }
+    return null;
+  }
+  return leerQRde1(fuente, w, h, 640, true);
+}
+function leerQRde1(fuente, w, h, lado, rapido) {
   const c = leerQRde.c || (leerQRde.c = document.createElement("canvas"));
-  const k = Math.min(1, (rapido ? 640 : 1200) / Math.max(w, h)); c.width = Math.round(w * k); c.height = Math.round(h * k);
+  const k = Math.min(1, lado / Math.max(w, h)); c.width = Math.round(w * k); c.height = Math.round(h * k);
   const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(fuente, 0, 0, c.width, c.height);
   const d = g.getImageData(0, 0, c.width, c.height);
   const res = jsQR(d.data, c.width, c.height, { inversionAttempts: rapido ? "dontInvert" : "attemptBoth" });
@@ -796,7 +814,16 @@ $("fotoQR").addEventListener("change", async () => {
     const img = await cargarImagen(f);
     const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
     const raw = leerQRde(img, W, H);
-    if (raw) usarQR(raw); else $("estadoQR").textContent = "No encontré un QR en esa foto. Prueba con otra más de cerca.";
+    if (!raw) { $("estadoQR").textContent = "No encontré un QR en esa foto. Prueba con otra más de cerca."; return; }
+    if (usarQR(raw) === "cifrado") {
+      // El QR no se puede abrir, pero la imagen puede traer los datos escritos (como la de Bancamiga): se leen
+      const bancoQR = sel.value;
+      await leerFoto(f);
+      if (!sel.value && bancoQR) { sel.value = bancoQR; refrescar(); }
+      const v = valores();
+      if (v.tel && v.ced) { $("estadoFoto").className = "estado"; $("estadoFoto").textContent = "El QR viene cifrado, pero leí los datos escritos en la imagen. Revísalos y guárdalo como contacto."; abrirGuardar(); }
+      else { $("estadoFoto").className = "estado error"; $("estadoFoto").textContent = "Este QR viene cifrado por el banco y la imagen no trae los datos escritos. Escanéalo con la app del banco, o pide teléfono y cédula y escríbelos abajo."; }
+    }
   } catch (e) { $("estadoQR").textContent = "No se pudo abrir esa foto."; }
 });
 
@@ -809,7 +836,6 @@ document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click"
   const k = b.dataset.copy, v = valores();
   copiar(v[k], "Copiado");
 }));
-$("btnCopiarJson").addEventListener("click", () => copiar(JSON.stringify(datosJson(), null, 2), "JSON copiado"));
 $("btnCopiarPagar").addEventListener("click", () => copiar(textoPagar(), "Copiado: banco, teléfono y cédula"));
 $("btnCopiarTodo").addEventListener("click", () => copiar(textoFinal(), "Copiado todo"));
 
