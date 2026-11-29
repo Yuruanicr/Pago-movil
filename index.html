@@ -194,7 +194,7 @@ details ul { padding-left: 18px; margin: 8px 0 0; }
       <button class="primary" id="btnConvertir" type="button">Convertir</button>
       <button id="btnLimpiar" type="button">Borrar</button>
     </div>
-    <p class="tip">Si la foto no se lee bien: ábrela en tu galería, deja el dedo apretado sobre el texto, toca Copiar y pégalo aquí.</p>
+    <p class="tip"><b>Papel escrito a mano o foto que no se lee bien:</b> ábrela en Fotos, deja el dedo apretado sobre los números hasta que se marquen, toca Copiar y pégalo aquí. El iPhone suele leer mejor la letra a mano.</p>
   </section>
 
   <section>
@@ -267,7 +267,7 @@ details ul { padding-left: 18px; margin: 8px 0 0; }
       <li>En comprobantes ya hechos, también la referencia y la fecha.</li>
     </ul>
     <p>Nada sale de tu teléfono: ni el texto ni las fotos. Pegar texto funciona sin internet.</p>
-    <p>Versión 29-nov · 11</p>
+    <p>Versión 29-nov · 12</p>
   </details>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -649,6 +649,86 @@ function lienzoDe(img, modo, giro = 0) {
   g.putImageData(d, 0, 0);
   return c;
 }
+// ---- Números escritos a mano: se corta la foto en renglones y se lee cada uno solo con dígitos ----
+function renglones(c, grosor, alto) {
+  const W = c.width, H = c.height, p = c.getContext("2d").getImageData(0, 0, W, H).data;
+  const negro = (x, y) => p[(y * W + x) * 4] < 128;
+  const filas = new Array(H).fill(0);
+  for (let y = 0; y < H; y++) { let n = 0; for (let x = 0; x < W; x++) if (negro(x, y)) n++; filas[y] = n; }
+  const min = Math.max(3, W * 0.004), bandas = []; let ini = -1, hueco = 0;
+  for (let y = 0; y <= H; y++) {
+    const t = y < H && filas[y] >= min;
+    if (t) { if (ini < 0) ini = y; hueco = 0; }
+    else if (ini >= 0) { hueco++; if (hueco > H * 0.006 || y === H) { bandas.push([ini, y - hueco + 1]); ini = -1; hueco = 0; } }
+  }
+  const out = [];
+  for (const [y0, y1] of bandas) {
+    const h = y1 - y0; if (h < H * 0.015 || h > H * 0.25) continue;
+    let x0 = W, x1 = 0;
+    for (let y = y0; y < y1; y++) for (let x = 0; x < W; x++) if (negro(x, y)) { if (x < x0) x0 = x; if (x > x1) x1 = x; }
+    if (x1 - x0 < h * 0.8) continue;
+    const k = alto / h, m = Math.round(alto * 0.4);
+    const r = document.createElement("canvas"); r.width = Math.round((x1 - x0 + 1) * k) + 2 * m; r.height = alto + 2 * m;
+    const rg = r.getContext("2d"); rg.fillStyle = "#fff"; rg.fillRect(0, 0, r.width, r.height);
+    rg.drawImage(c, x0, y0, x1 - x0 + 1, h, m, m, r.width - 2 * m, alto);
+    // engrosa el trazo (la letra a mano sale muy fina)
+    const d = rg.getImageData(0, 0, r.width, r.height), q = d.data, rw = r.width, src = new Uint8Array(rw * r.height);
+    for (let i = 0; i < src.length; i++) src[i] = q[i * 4] < 160 ? 1 : 0;
+    for (let y = 0; y < r.height; y++) for (let x = 0; x < rw; x++) {
+      let v = 0;
+      for (let dy = -grosor; dy <= grosor && !v; dy++) for (let dx = -grosor; dx <= grosor; dx++) {
+        const yy = y + dy, xx = x + dx; if (yy >= 0 && xx >= 0 && yy < r.height && xx < rw && src[yy * rw + xx]) { v = 1; break; }
+      }
+      const i = (y * rw + x) * 4; q[i] = q[i + 1] = q[i + 2] = v ? 0 : 255;
+    }
+    rg.putImageData(d, 0, 0);
+    out.push(r);
+  }
+  return out;
+}
+function distanciaNum(a, b) {
+  const f = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) { let prev = f[0]; f[0] = i;
+    for (let j = 1; j <= b.length; j++) { const t = f[j]; f[j] = Math.min(f[j] + 1, f[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; } }
+  return f[b.length];
+}
+// El número "del medio": el que más se parece a todas las lecturas
+// (si empatan, gana el más corto: el 7 cruzado suele hacer aparecer un dígito de más)
+const medio = arr => arr.length ? arr.map(a => [a, arr.reduce((s, b) => s + distanciaNum(a, b), 0)]).sort((x, y) => x[1] - y[1] || x[0].length - y[0].length)[0][0] : "";
+// Decide qué es cada número por su forma: 4 dígitos de banco, 11 con 04 = teléfono, 6 a 9 = cédula
+function votarNumeros(lecturas) {
+  const codigos = new Set(BANCOS.map(b => b[0])), bancos = {}, tels = [], ceds = [];
+  for (const s0 of lecturas) {
+    const s = s0.replace(/\D/g, ""); if (!s) continue;
+    const cand = [];
+    if (s.length === 4) cand.push(s);
+    if (s.length === 3) cand.push("0" + s);
+    if (s.length === 5) for (let i = 0; i < 5; i++) cand.push(s.slice(0, i) + s.slice(i + 1));
+    const cod = cand.find(c => codigos.has(c));
+    if (cod) { bancos[cod] = (bancos[cod] || 0) + 1; continue; }
+    let t = s; if (t.length === 12 && t.startsWith("58")) t = "0" + t.slice(2); if (t.length === 10 && t[0] === "4") t = "0" + t;
+    if (/^04(12|14|16|22|24|26)\d{7}$/.test(t)) { tels.push(t); continue; }
+    if (s.length >= 6 && s.length <= 9 && !s.startsWith("04")) ceds.push(s.replace(/^0+/, ""));
+  }
+  const b = Object.entries(bancos).sort((x, y) => y[1] - x[1])[0];
+  return { banco: b ? b[0] : "", tel: medio(tels), ced: ceds.length >= 2 ? "V" + medio(ceds) : "" };
+}
+async function leerAMano(w, img, giro, est) {
+  const lecturas = [];
+  try {
+    await w.setParameters({ tessedit_char_whitelist: "0123456789", tessedit_pageseg_mode: "7" });
+    let paso = 0;
+    for (const modo of ["tinta", "manuscrito"]) for (const grosor of [1, 2]) {
+      est.textContent = "Parece escrito a mano. Leyendo número por número… " + (++paso) + " de 4";
+      const rs = renglones(lienzoDe(img, modo, giro), grosor, 40);
+      if (!rs.length || rs.length > 8) return null;       // muchos renglones: no es un papelito
+      for (const r of rs) lecturas.push((await w.recognize(r)).data.text);
+    }
+  } finally {
+    await w.setParameters({ tessedit_char_whitelist: "", tessedit_pageseg_mode: "6" });
+  }
+  return votarNumeros(lecturas);
+}
 // Quita iconos (por ejemplo el cuadrito de "copiar") que el lector confunde con un dígito
 // pegado al final de un número: ese "dígito" es mucho más ancho o alto que los demás.
 function textoSinIconos(data) {
@@ -697,7 +777,6 @@ async function leerFoto(file) {
       if (mejor.e === 0) await probar(270, "mejorada", ++paso);
     }
     if (mejor.e > 0 && mejor.e < 3 && paso < 5) await probar(mejor.giro, "original", ++paso);
-    if (img.close) try { img.close(); } catch (e) {}
     let texto = mejor.texto;
     // Completa lo que falte con lo leído en los otros intentos
     const r = parsear(texto);
@@ -706,12 +785,26 @@ async function leerFoto(file) {
       const o = parsear(l.texto);
       for (const key of Object.keys(r)) if (!r[key] && o[key]) r[key] = o[key];
     }
+    // Si faltan datos, quizá es un papel escrito a mano: se lee renglón por renglón solo con números
+    let aMano = null;
+    if (mejor.e < 3) {
+      aMano = await leerAMano(w, img, mejor.giro, est);
+      if (aMano && (aMano.banco || aMano.tel || aMano.ced)) {
+        if (aMano.banco) r.banco = aMano.banco;
+        if (aMano.tel) r.tel = aMano.tel;
+        if (aMano.ced) r.ced = aMano.ced;
+        r.monto = ""; r.ref = ""; r.fecha = "";
+        if (!texto.trim()) texto = [aMano.banco, aMano.ced, aMano.tel].filter(Boolean).join("\n");
+      } else aMano = null;
+    }
+    if (img.close) try { img.close(); } catch (e) {}
     if (!texto) throw new Error("vacio");
     $("entrada").value = texto;
     $("ejemplo").hidden = true;
     aplicar(r);
     const v = valores(), n = [v.banco, v.tel, v.ced].filter(Boolean).length;
-    est.textContent = n === 3 ? "Foto leída. Revisa los números abajo: si alguno quedó mal, tócalo y corrígelo antes de copiar."
+    est.textContent = aMano ? "Parece escrito a mano: el lector puede equivocarse en algún número. Compara cada dato con tu papel y corrígelo tocándolo." + (v.banco ? "" : " Elige el banco en la lista.") + " Si salen muy mal, usa el truco de abajo (Copiar desde Fotos)."
+      : n === 3 ? "Foto leída. Revisa los números abajo: si alguno quedó mal, tócalo y corrígelo antes de copiar."
       : n > 0 ? "Foto leída, pero faltan datos" + (v.banco ? "" : " (elige el banco en la lista)") + ". Revisa cada número abajo, corrígelo o complétalo tocándolo, y luego copia."
       : "Se leyó la foto pero no se encontraron datos de pago. Mira el texto leído arriba.";
   } catch (e) {
