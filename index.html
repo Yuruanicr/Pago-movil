@@ -98,6 +98,36 @@ pre.out {
 .estado { font-size: 0.9rem; font-weight: 700; color: var(--muted); margin: 0; min-height: 1.2em; }
 .estado.error { color: var(--warn); }
 .o { text-align: center; color: var(--muted); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+.botones-foto { display: grid; gap: 8px; }
+.botones-foto.ocupado { opacity: .6; pointer-events: none; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.medio { display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; font: 800 0.95rem var(--font-body);
+  background: var(--surface); color: var(--accent); border: 1.5px solid var(--accent); border-radius: 12px; padding: 13px 8px; text-align: center; }
+.medio svg { width: 20px; height: 20px; flex: none; }
+.medio:focus-within, .medio:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.medio input, .boton-claro input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.visor { position: fixed; inset: 0; z-index: 50; background: #000; display: grid; grid-template-rows: 1fr auto; }
+.visor video { width: 100%; height: 100%; object-fit: cover; min-height: 0; }
+.visor .marco { position: absolute; left: 50%; top: 42%; width: min(70vw, 320px); aspect-ratio: 1; transform: translate(-50%, -50%); border: 3px solid #fff; border-radius: 18px; box-shadow: 0 0 0 100vmax rgba(0,0,0,.35); }
+.visor .pie { position: relative; background: #000; color: #fff; display: grid; gap: 10px; padding: 14px max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.visor .pie p { margin: 0; font-weight: 700; text-align: center; }
+.visor .pie .row { justify-content: center; }
+.boton-claro { position: relative; cursor: pointer; font: 700 0.95rem var(--font-body); border-radius: 10px; padding: 11px 16px; background: #fff; color: #111; }
+.contactos { display: grid; gap: 8px; }
+.lista { display: grid; gap: 8px; }
+.contacto { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; padding: 4px 4px 4px 0; }
+.contacto .elegir { all: unset; cursor: pointer; display: grid; gap: 2px; padding: 8px 12px; min-width: 0; border-radius: 10px; }
+.contacto .elegir:focus-visible { outline: 3px solid var(--accent); }
+.contacto .nombre { font-weight: 800; font-size: 1rem; overflow-wrap: anywhere; }
+.contacto .detalle { font: 500 0.82rem var(--font-mono); color: var(--muted); overflow-wrap: anywhere; }
+.contacto .acciones { display: flex; gap: 6px; padding-right: 6px; }
+.contacto .acciones button { padding: 8px 10px; font-size: 0.8rem; }
+.contacto.elegido { border-color: var(--accent); background: var(--soft); }
+button.peligro { color: var(--warn); border-color: var(--warn); }
+.vacio { margin: 0; padding: 12px; border: 1.5px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 0.9rem; }
+.guardar { display: grid; gap: 8px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px; }
+.guardar input, #buscar, #respaldo { width: 100%; font: 600 1rem var(--font-body); color: var(--fg); background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+#respaldo { font: 500 0.8rem var(--font-mono); min-height: 80px; }
 .example { font-size: 0.8rem; color: var(--warn); font-weight: 700; }
 details { font-size: 0.9rem; color: var(--muted); }
 details summary { cursor: pointer; font-weight: 700; color: var(--fg); }
@@ -114,16 +144,47 @@ details ul { padding-left: 18px; margin: 8px 0 0; }
     <p>Pega el mensaje con los datos y copia el resultado listo para tu banco.</p>
   </header>
 
+  <section class="contactos">
+    <div class="label">Mis contactos <span id="cuantos"></span></div>
+    <input id="buscar" type="search" placeholder="Buscar por nombre, banco o teléfono" autocomplete="off" aria-label="Buscar contacto" hidden>
+    <div class="lista" id="lista"></div>
+    <p class="vacio" id="vacio">Aún no tienes contactos. Lee un comprobante o pega los datos, y toca "Guardar contacto" abajo. La próxima vez solo lo eliges de aquí.</p>
+  </section>
+
   <section class="foto">
-    <label class="big" for="foto" id="btnFoto">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
-      Tomar foto
-      <input type="file" id="foto" accept="image/*">
-    </label>
-    <p class="tip">Funciona mejor con una captura de pantalla del comprobante. También sirve una foto de un papel con letra clara. La foto se lee dentro de tu teléfono. La primera vez necesita internet para bajar el lector (unos 3 MB).</p>
+    <div class="botones-foto" id="btnFoto">
+      <label class="big" for="foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        Tomar foto
+        <input type="file" id="foto" accept="image/*" capture="environment">
+      </label>
+      <div class="dos">
+        <label class="medio" for="captura">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>
+          Elegir captura
+          <input type="file" id="captura" accept="image/*">
+        </label>
+        <button class="medio" id="btnQR" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg>
+          Escanear QR
+        </button>
+      </div>
+    </div>
+    <p class="tip">"Elegir captura" abre tu galería: ahí escoges la captura del comprobante (es lo que mejor se lee). "Escanear QR" lee el código de un negocio. Todo se lee dentro de tu teléfono. La primera vez necesita internet para bajar el lector.</p>
     <p class="estado" id="estadoFoto" role="status" aria-live="polite"></p>
     <div class="o">o pega el texto</div>
   </section>
+
+  <div class="visor" id="visorQR" hidden>
+    <video id="videoQR" playsinline muted></video>
+    <div class="marco" aria-hidden="true"></div>
+    <div class="pie">
+      <p id="estadoQR">Apunta la cámara al código QR</p>
+      <div class="row">
+        <label class="boton-claro" for="fotoQR">Elegir foto del QR<input type="file" id="fotoQR" accept="image/*"></label>
+        <button id="btnCerrarQR" type="button">Cerrar</button>
+      </div>
+    </div>
+  </div>
 
   <section>
     <label class="label" for="entrada">Pega aquí los datos</label>
@@ -176,6 +237,22 @@ details ul { padding-left: 18px; margin: 8px 0 0; }
     <pre class="out" id="salida"></pre>
     <button class="primary big" id="btnCopiarPagar" type="button">Copiar para pagar</button>
     <button id="btnCopiarTodo" type="button">Copiar todo (con monto, referencia y fecha)</button>
+    <button id="btnGuardar" type="button">Guardar contacto</button>
+    <div class="guardar" id="cajaGuardar" hidden>
+      <label class="label" for="nombreContacto">Nombre del contacto</label>
+      <input id="nombreContacto" autocomplete="off" placeholder="Ej: Ricardo, Mamá, Condominio">
+      <div class="row">
+        <button class="primary" id="btnConfirmarGuardar" type="button">Guardar</button>
+        <button id="btnCancelarGuardar" type="button">Cancelar</button>
+      </div>
+    </div>
+    <details>
+      <summary>Respaldo de contactos</summary>
+      <p class="tip">Los contactos se guardan solo en este teléfono. Copia el respaldo y guárdalo en Notas o mándatelo por WhatsApp. Para recuperarlos, pégalo aquí y toca Restaurar.</p>
+      <div class="row"><button id="btnCopiarRespaldo" type="button">Copiar respaldo</button></div>
+      <textarea id="respaldo" placeholder="Pega aquí un respaldo para restaurar"></textarea>
+      <div class="row"><button id="btnRestaurar" type="button">Restaurar</button></div>
+    </details>
     <details>
       <summary>Datos para tu app (JSON)</summary>
       <pre class="out" id="json"></pre>
@@ -597,10 +674,88 @@ async function leerFoto(file) {
     else if (etapa === "lector") { lector = null; est.textContent = "El lector de fotos no pudo arrancar aquí. Abre la página desde su enlace (no desde la vista previa) y con internet. Detalle: " + msg.slice(0, 120); }
     else est.textContent = "Hubo un problema leyendo la foto. Prueba con una captura de pantalla. Detalle: " + msg.slice(0, 120);
   } finally {
-    btn.classList.remove("ocupado"); $("foto").value = "";
+    btn.classList.remove("ocupado"); $("foto").value = ""; $("captura").value = "";
   }
 }
 $("foto").addEventListener("change", () => { const f = $("foto").files[0]; if (f) leerFoto(f); });
+$("captura").addEventListener("change", () => { const f = $("captura").files[0]; if (f) leerFoto(f); });
+
+/* ---- Escanear QR (jsQR, se baja solo al usarlo) ---- */
+const JSQR_URL = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";
+let flujoQR = null, buscandoQR = false;
+// Saca texto legible de lo que traiga el QR: enlace, JSON, base64 o campos EMV (etiqueta+largo+valor)
+function textoDeQR(raw) {
+  const partes = [raw];
+  try { const u = new URL(raw); for (const [k, v] of u.searchParams) partes.push(k + " " + v); partes.push(decodeURIComponent(u.pathname + u.hash)); } catch (e) {}
+  try {
+    const plano = o => typeof o === "object" && o ? Object.entries(o).flatMap(([k, v]) => typeof v === "object" ? plano(v) : [k + " " + v]) : [String(o)];
+    partes.push(...plano(JSON.parse(raw)));
+  } catch (e) {}
+  if (/^[A-Za-z0-9+/=_-]{16,}$/.test(raw.trim())) {
+    try { const d = atob(raw.trim().replace(/-/g, "+").replace(/_/g, "/")); if (/^[\x20-\x7e\n\r\t]+$/.test(d)) partes.push(...textoDeQR(d).split("\n")); } catch (e) {}
+  }
+  if (/^\d{4}/.test(raw)) {
+    const tlv = (s, out) => { let i = 0; while (i + 4 <= s.length) { const tag = s.slice(i, i + 2), n = parseInt(s.slice(i + 2, i + 4), 10); if (isNaN(n) || i + 4 + n > s.length) break; const v = s.slice(i + 4, i + 4 + n); out.push(v); if (+tag >= 26 && +tag <= 51 || tag === "62") tlv(v, out); i += 4 + n; } return out; };
+    partes.push(...tlv(raw, []));
+  }
+  return partes.join("\n");
+}
+function usarQR(raw) {
+  cerrarQR();
+  $("cajaGuardar").hidden = true; $("btnGuardar").hidden = false;
+  const est = $("estadoFoto"); est.className = "estado";
+  const texto = textoDeQR(raw), r = parsear(texto);
+  $("ejemplo").hidden = true; $("entrada").value = raw; aplicar(r);
+  const n = [r.banco, r.tel, r.ced].filter(Boolean).length;
+  if (n === 3) { est.textContent = "QR leído. Toca \"Guardar contacto\" abajo para guardarlo (por ejemplo \"Negocio X\")."; abrirGuardar(); }
+  else if (n > 0) { est.textContent = "QR leído, pero faltan datos. Complétalos abajo y guárdalo."; }
+  else { est.className = "estado error"; est.textContent = "Este QR no trae los datos a la vista (algunos bancos los guardan cifrados). Arriba quedó lo que dice el QR. Si el negocio tiene los datos escritos, tómales una foto."; }
+  setTimeout(() => $("salida").scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+}
+function leerQRde(fuente, w, h) {
+  const c = leerQRde.c || (leerQRde.c = document.createElement("canvas"));
+  const k = Math.min(1, 1000 / Math.max(w, h)); c.width = Math.round(w * k); c.height = Math.round(h * k);
+  const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(fuente, 0, 0, c.width, c.height);
+  const d = g.getImageData(0, 0, c.width, c.height);
+  const res = jsQR(d.data, c.width, c.height, { inversionAttempts: "attemptBoth" });
+  return res && res.data ? res.data : null;
+}
+async function abrirQR() {
+  const est = $("estadoFoto"); est.className = "estado";
+  try { if (!window.jsQR) { est.textContent = "Bajando el lector de QR…"; await cargarScript(JSQR_URL); } }
+  catch (e) { est.className = "estado error"; est.textContent = "No se pudo bajar el lector de QR. Conéctate a internet y prueba otra vez."; return; }
+  est.textContent = "";
+  $("visorQR").hidden = false; $("estadoQR").textContent = "Apunta la cámara al código QR";
+  try {
+    flujoQR = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+    const v = $("videoQR"); v.srcObject = flujoQR; await v.play();
+    buscandoQR = true;
+    const paso = () => {
+      if (!buscandoQR) return;
+      if (v.readyState >= 2 && v.videoWidth) { const raw = leerQRde(v, v.videoWidth, v.videoHeight); if (raw) { usarQR(raw); return; } }
+      requestAnimationFrame(paso);
+    };
+    requestAnimationFrame(paso);
+  } catch (e) {
+    $("estadoQR").textContent = "No se pudo abrir la cámara. Dale permiso a Safari o elige una foto del QR.";
+  }
+}
+function cerrarQR() {
+  buscandoQR = false;
+  if (flujoQR) { flujoQR.getTracks().forEach(t => t.stop()); flujoQR = null; }
+  $("videoQR").srcObject = null; $("visorQR").hidden = true;
+}
+$("btnQR").addEventListener("click", abrirQR);
+$("btnCerrarQR").addEventListener("click", cerrarQR);
+$("fotoQR").addEventListener("change", async () => {
+  const f = $("fotoQR").files[0]; $("fotoQR").value = ""; if (!f) return;
+  try {
+    const img = await cargarImagen(f);
+    const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
+    const raw = leerQRde(img, W, H);
+    if (raw) usarQR(raw); else $("estadoQR").textContent = "No encontré un QR en esa foto. Prueba con otra más de cerca.";
+  } catch (e) { $("estadoQR").textContent = "No se pudo abrir esa foto."; }
+});
 
 $("btnConvertir").addEventListener("click", convertir);
 $("entrada").addEventListener("paste", () => setTimeout(convertir, 0));
@@ -615,10 +770,134 @@ $("btnCopiarJson").addEventListener("click", () => copiar(JSON.stringify(datosJs
 $("btnCopiarPagar").addEventListener("click", () => copiar(textoPagar(), "Copiado: banco, teléfono y cédula"));
 $("btnCopiarTodo").addEventListener("click", () => copiar(textoFinal(), "Copiado todo"));
 
-// Arranque: último texto usado o un ejemplo marcado
-let inicial = "";
-try { inicial = localStorage.getItem("pm-ultimo") || ""; } catch (e) {}
-if (inicial) { $("entrada").value = inicial; convertir(); }
+/* ---- Contactos guardados (solo en este teléfono) ---- */
+const CLAVE_CONTACTOS = "pm-contactos";
+let contactos = [];
+try { contactos = JSON.parse(localStorage.getItem(CLAVE_CONTACTOS) || "[]"); if (!Array.isArray(contactos)) contactos = []; } catch (e) { contactos = []; }
+let porBorrar = null, elegido = null;
+function guardarContactos() {
+  try { localStorage.setItem(CLAVE_CONTACTOS, JSON.stringify(contactos)); return true; }
+  catch (e) { aviso("No se pudo guardar en este teléfono"); return false; }
+}
+const mismaPersona = (a, b) => a.tel === b.tel && a.ced === b.ced && a.banco === b.banco;
+function pintarContactos() {
+  const lista = $("lista"), q = quitarAcentos($("buscar").value.trim().toLowerCase());
+  lista.textContent = "";
+  $("vacio").hidden = contactos.length > 0;
+  $("buscar").hidden = contactos.length < 6;
+  $("cuantos").textContent = contactos.length ? "(" + contactos.length + ")" : "";
+  const orden = contactos.slice().sort((a, b) => (b.usado || 0) - (a.usado || 0));
+  for (const c of orden) {
+    const texto = quitarAcentos((c.nombre + " " + nombreBanco(c.banco) + " " + c.tel + " " + c.ced).toLowerCase());
+    if (q && !texto.includes(q)) continue;
+    const fila = document.createElement("div"); fila.className = "contacto" + (elegido === c.id ? " elegido" : "");
+    const b = document.createElement("button"); b.type = "button"; b.className = "elegir";
+    const n = document.createElement("span"); n.className = "nombre"; n.textContent = c.nombre;
+    const d = document.createElement("span"); d.className = "detalle";
+    d.textContent = [nombreBanco(c.banco), c.tel, c.ced].filter(Boolean).join(" · ");
+    b.append(n, d); b.addEventListener("click", () => usarContacto(c));
+    const acc = document.createElement("div"); acc.className = "acciones";
+    const x = document.createElement("button"); x.type = "button";
+    if (porBorrar === c.id) {
+      x.className = "peligro"; x.textContent = "¿Borrar?";
+      x.addEventListener("click", () => { contactos = contactos.filter(k => k.id !== c.id); porBorrar = null; guardarContactos(); pintarContactos(); aviso("Contacto borrado"); });
+      const no = document.createElement("button"); no.type = "button"; no.textContent = "No";
+      no.addEventListener("click", () => { porBorrar = null; pintarContactos(); });
+      acc.append(x, no);
+    } else {
+      const sh = document.createElement("button"); sh.type = "button"; sh.textContent = "Compartir";
+      sh.setAttribute("aria-label", "Compartir " + c.nombre);
+      sh.addEventListener("click", () => compartirContacto(c));
+      x.textContent = "Borrar"; x.setAttribute("aria-label", "Borrar " + c.nombre);
+      x.addEventListener("click", () => { porBorrar = c.id; pintarContactos(); });
+      acc.append(sh, x);
+    }
+    fila.append(b, acc); lista.append(fila);
+  }
+}
+// Texto para mandar por WhatsApp: se lee a simple vista y el enlace abre esta página con los datos
+function compartirContacto(c) {
+  const datos = ["Banco: " + nombreBanco(c.banco), "Teléfono: " + c.tel, "Cédula: " + c.ced].join("\n");
+  const base = location.protocol.startsWith("http") ? location.origin + location.pathname : "https://yuruanicr.github.io/Pago-movil/";
+  const enlace = base + "?nombre=" + encodeURIComponent(c.nombre) + "&texto=" + encodeURIComponent(datos);
+  const texto = "Pago Móvil · " + c.nombre + "\n" + datos + "\n\nPara guardarlo en tu convertidor:\n" + enlace;
+  if (navigator.share) {
+    navigator.share({ text: texto }).catch(e => { if (e && e.name !== "AbortError") copiar(texto, "Contacto copiado"); });
+  } else copiar(texto, "Contacto copiado. Pégalo en WhatsApp");
+}
+function usarContacto(c) {
+  $("ejemplo").hidden = true; $("estadoFoto").textContent = "";
+  aplicar({ banco: c.banco, tel: c.tel, ced: c.ced });
+  c.usado = Date.now(); elegido = c.id; guardarContactos(); pintarContactos();
+  $("salida").scrollIntoView({ behavior: "smooth", block: "center" });
+  aviso(c.nombre + " listo para pagar");
+}
+$("buscar").addEventListener("input", pintarContactos);
+function abrirGuardar(nombre) {
+  const v = valores();
+  if (!v.banco || !v.tel || !v.ced) { aviso("Faltan banco, teléfono o cédula"); return; }
+  const ya = contactos.find(k => mismaPersona(k, v));
+  $("nombreContacto").value = nombre || (ya ? ya.nombre : "");
+  $("cajaGuardar").hidden = false; $("btnGuardar").hidden = true;
+}
+$("btnGuardar").addEventListener("click", () => { abrirGuardar(); $("nombreContacto").focus(); });
+$("btnCancelarGuardar").addEventListener("click", () => { $("cajaGuardar").hidden = true; $("btnGuardar").hidden = false; });
+function confirmarGuardar() {
+  const v = valores(), nombre = $("nombreContacto").value.trim() || (nombreBanco(v.banco).replace(/^\d+ /, "") + " " + v.tel.slice(-4));
+  const ya = contactos.find(k => mismaPersona(k, v));
+  if (ya) ya.nombre = nombre;
+  else contactos.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), nombre, banco: v.banco, tel: v.tel, ced: v.ced, usado: Date.now() });
+  if (guardarContactos()) aviso(ya ? "Contacto actualizado" : "Contacto guardado");
+  $("cajaGuardar").hidden = true; $("btnGuardar").hidden = false; pintarContactos();
+}
+$("btnConfirmarGuardar").addEventListener("click", confirmarGuardar);
+$("nombreContacto").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); confirmarGuardar(); } });
+$("btnCopiarRespaldo").addEventListener("click", () => {
+  if (!contactos.length) { aviso("No hay contactos para respaldar"); return; }
+  copiar(JSON.stringify({ app: "pago-movil", contactos: contactos.map(({ nombre, banco, tel, ced }) => ({ nombre, banco, tel, ced })) }), "Respaldo copiado");
+});
+$("btnRestaurar").addEventListener("click", () => {
+  let datos;
+  try { datos = JSON.parse($("respaldo").value); } catch (e) { aviso("Ese texto no es un respaldo válido"); return; }
+  const lista = Array.isArray(datos) ? datos : datos && datos.contactos;
+  if (!Array.isArray(lista)) { aviso("Ese texto no es un respaldo válido"); return; }
+  let nuevos = 0;
+  for (const k of lista) {
+    const c = { nombre: String(k.nombre || "").slice(0, 60), banco: String(k.banco || ""), tel: String(k.tel || ""), ced: String(k.ced || "").toUpperCase() };
+    if (!c.nombre || !c.tel || contactos.some(x => mismaPersona(x, c))) continue;
+    contactos.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...c, usado: 0 }); nuevos++;
+  }
+  if (guardarContactos()) aviso(nuevos ? nuevos + (nuevos === 1 ? " contacto restaurado" : " contactos restaurados") : "No había contactos nuevos");
+  $("respaldo").value = ""; pintarContactos();
+});
+pintarContactos();
+
+// Arranque: texto que manda el Atajo del iPhone (?texto=...), si no el último texto usado, si no un ejemplo
+function textoDelEnlace() {
+  let t = "";
+  try {
+    t = new URLSearchParams(location.search).get("texto") || "";
+    if (!t && location.hash.startsWith("#texto=")) t = decodeURIComponent(location.hash.slice(7).replace(/\+/g, " "));
+  } catch (e) {}
+  try { nombreDelEnlace = (new URLSearchParams(location.search).get("nombre") || "").slice(0, 60); } catch (e) {}
+  if (t) { try { history.replaceState(null, "", location.pathname); } catch (e) {} }  // quita los datos de la barra
+  return t.trim();
+}
+let nombreDelEnlace = "";
+let inicial = textoDelEnlace(), delAtajo = !!inicial;
+if (!inicial) { try { inicial = localStorage.getItem("pm-ultimo") || ""; } catch (e) {} }
+if (inicial) {
+  $("entrada").value = inicial; convertir();
+  if (delAtajo) {
+    const v = valores(), n = [v.banco, v.tel, v.ced].filter(Boolean).length;
+    $("estadoFoto").className = "estado";
+    $("estadoFoto").textContent = nombreDelEnlace
+      ? "Te compartieron a " + nombreDelEnlace + ". Toca Guardar abajo para tenerlo en tus contactos."
+      : n === 3 ? "Datos recibidos del Atajo. Revisa y toca Copiar." : "Datos recibidos del Atajo, pero faltan algunos. Revísalos abajo.";
+    if (nombreDelEnlace && n === 3) abrirGuardar(nombreDelEnlace);
+    setTimeout(() => $("salida").scrollIntoView({ block: "center" }), 50);
+  }
+}
 else {
   $("entrada").value = "Pago móvil Banesco\nTlf: 0414-123.45.67\nCI: V-12.345.678\nMonto: Bs. 1.250,50";
   aplicar(parsear($("entrada").value)); $("ejemplo").hidden = false;
