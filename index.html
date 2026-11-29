@@ -113,6 +113,13 @@ pre.out {
 .visor .pie p { margin: 0; font-weight: 700; text-align: center; }
 .visor .pie .row { justify-content: center; }
 .boton-claro { position: relative; cursor: pointer; font: 700 0.95rem var(--font-body); border-radius: 10px; padding: 11px 16px; background: #fff; color: #111; }
+.abrir-contactos { display: flex; align-items: center; gap: 10px; width: 100%; padding: 14px 16px; font: 800 1rem var(--font-body);
+  background: var(--surface); color: var(--fg); border: 1.5px solid var(--line); border-radius: 14px; text-align: left; }
+.abrir-contactos > span { flex: 1; }
+.abrir-contactos svg { width: 22px; height: 22px; color: var(--accent); flex: none; }
+.abrir-contactos .flecha { transition: transform .2s; color: var(--muted); }
+.abrir-contactos[aria-expanded="true"] .flecha { transform: rotate(180deg); }
+.panel-contactos { display: grid; gap: 8px; max-height: 55vh; overflow-y: auto; padding: 2px; }
 .contactos { display: grid; gap: 8px; }
 .lista { display: grid; gap: 8px; }
 .contacto { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; padding: 4px 4px 4px 0; }
@@ -145,10 +152,16 @@ details ul { padding-left: 18px; margin: 8px 0 0; }
   </header>
 
   <section class="contactos">
-    <div class="label">Mis contactos <span id="cuantos"></span></div>
+    <button class="abrir-contactos" id="btnContactos" type="button" aria-expanded="false" aria-controls="panelContactos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 5.5a3 3 0 0 1 0 5.5M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/></svg>
+      <span>Mis contactos <span id="cuantos"></span></span>
+      <svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="panel-contactos" id="panelContactos" hidden>
     <input id="buscar" type="search" placeholder="Buscar por nombre, banco o teléfono" autocomplete="off" aria-label="Buscar contacto" hidden>
     <div class="lista" id="lista"></div>
     <p class="vacio" id="vacio">Aún no tienes contactos. Lee un comprobante o pega los datos, y toca "Guardar contacto" abajo. La próxima vez solo lo eliges de aquí.</p>
+    </div>
   </section>
 
   <section class="foto">
@@ -270,11 +283,14 @@ details ul { padding-left: 18px; margin: 8px 0 0; }
       <li>En comprobantes ya hechos, también la referencia y la fecha.</li>
     </ul>
     <p>Nada sale de tu teléfono: ni el texto ni las fotos. Pegar texto funciona sin internet.</p>
+    <p>Versión 29-nov · 5</p>
   </details>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
+window.addEventListener("error", e => { const el = document.getElementById("estadoFoto"); if (el) { el.className = "estado error"; el.textContent = "Error de la página: " + (e.message || "desconocido") + ". Mándale una captura de esto a Claude."; } });
+window.addEventListener("unhandledrejection", e => { const el = document.getElementById("estadoFoto"); if (el) { el.className = "estado error"; el.textContent = "Error de la página: " + String((e.reason && (e.reason.message || e.reason)) || "desconocido").slice(0, 160) + ". Mándale una captura de esto a Claude."; } });
 /* ==== Inicio pago-movil-parser.js (copia exacta) ==== */
 /**
  * pago-movil-parser.js
@@ -574,10 +590,10 @@ async function cargarImagen(file) {
 // "binaria" (blanco y negro puro, bueno para fotos a otra pantalla) u "original".
 function lienzoDe(img, modo, giro = 0) {
   const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
-  const max = 2400, k = Math.min(1, max / Math.max(W, H));
+  const max = 1800, k = Math.min(1, max / Math.max(W, H));
   const w = Math.max(1, Math.round(W * k)), hh = Math.max(1, Math.round(H * k));
   const lado = giro % 180 !== 0;
-  const c = document.createElement("canvas"); c.width = lado ? hh : w; c.height = lado ? w : hh;
+  const c = lienzoDe.c || (lienzoDe.c = document.createElement("canvas")); c.width = lado ? hh : w; c.height = lado ? w : hh;
   const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
   g.translate(c.width / 2, c.height / 2); g.rotate(giro * Math.PI / 180);
   g.drawImage(img, -w / 2, -hh / 2, w, hh); g.setTransform(1, 0, 0, 1, 0, 0);
@@ -585,9 +601,10 @@ function lienzoDe(img, modo, giro = 0) {
   const d = g.getImageData(0, 0, c.width, c.height), p = d.data, n = p.length / 4;
   // gris tomando el canal más oscuro: el texto verde o azul sale más negro
   const gris = new Uint8ClampedArray(n); let suma = 0;
-  for (let i = 0, j = 0; j < n; i += 4, j++) { const y = Math.min(p[i], p[i + 1], p[i + 2]) * 0.5 + (0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2]) * 0.5; gris[j] = y; suma += y; }
+  // "tinta": usa el canal rojo, donde la tinta azul o verde sale oscura y las rayas celestes del cuaderno casi desaparecen
+  for (let i = 0, j = 0; j < n; i += 4, j++) { const y = modo === "tinta" ? p[i] : Math.min(p[i], p[i + 1], p[i + 2]) * 0.5 + (0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2]) * 0.5; gris[j] = y; suma += y; }
   const invertir = suma / n < 120;
-  if (modo === "binaria") {
+  if (modo === "binaria" || modo === "tinta") {
     // umbral adaptativo: compara cada punto con el promedio de su zona (quita reflejos y sombras)
     const cw = c.width, ch = c.height, r = Math.max(8, Math.round(Math.min(cw, ch) / 40));
     const integ = new Float64Array((cw + 1) * (ch + 1));
@@ -638,23 +655,31 @@ async function leerFoto(file) {
     const img = await cargarImagen(file);
     etapa = "lectura";
     // Se prueban varias versiones de la foto y se queda con la que da más datos
-    const intentos = [[0, "mejorada"], [0, "binaria"], [90, "mejorada"], [270, "mejorada"], [0, "original"], [90, "binaria"], [270, "binaria"], [180, "mejorada"], [90, "original"], [270, "original"]];
-    const leidos = []; let mejor = { texto: "", n: -1, giro: 0 };
-    for (let k = 0; k < intentos.length; k++) {
-      const [giro, modo] = intentos[k];
-      if (k > 0 && giro !== mejor.giro && mejor.n >= 4) continue;   // ya se sabe hacia dónde está derecha
-      est.textContent = k === 0 ? "Leyendo la foto…" : "Leyendo la foto… intento " + (k + 1);
+    // Se prueban pocas versiones de la foto y se para apenas aparecen banco, teléfono y cédula
+    const esenciales = t => { const r = parsear(t); return [r.banco, r.tel, r.ced].filter(Boolean).length; };
+    const leidos = []; let mejor = { texto: "", n: -1, e: -1, giro: 0 };
+    const probar = async (giro, modo, paso) => {
+      est.textContent = paso === 1 ? "Leyendo la foto…" : "Leyendo la foto… intento " + paso;
       const t = textoSinIconos((await w.recognize(lienzoDe(img, modo, giro))).data);
-      const n = cuantosDatos(t);
+      const n = cuantosDatos(t), e = esenciales(t);
       leidos.push({ texto: t, n });
-      if (n > mejor.n) mejor = { texto: t, n, giro };
-      if (mejor.n >= 6) break;
+      if (e > mejor.e || (e === mejor.e && n > mejor.n)) mejor = { texto: t, n, e, giro };
+    };
+    let paso = 0;
+    await probar(0, "mejorada", ++paso);
+    if (mejor.e < 3) await probar(0, "binaria", ++paso);
+    if (mejor.e < 3) await probar(0, "tinta", ++paso);
+    if (mejor.e === 0) {                       // casi nada: quizá la foto está de lado
+      await probar(90, "mejorada", ++paso);
+      if (mejor.e === 0) await probar(270, "mejorada", ++paso);
     }
+    if (mejor.e > 0 && mejor.e < 3 && paso < 5) await probar(mejor.giro, "original", ++paso);
+    if (img.close) try { img.close(); } catch (e) {}
     let texto = mejor.texto;
     // Completa lo que falte con lo leído en los otros intentos
     const r = parsear(texto);
     // solo de lecturas buenas (4 datos o más), para no meter basura
-    for (const l of leidos.filter(x => x.n >= 4).sort((a, b) => b.n - a.n)) {
+    for (const l of leidos.filter(x => x.n >= 3).sort((a, b) => b.n - a.n)) {
       const o = parsear(l.texto);
       for (const key of Object.keys(r)) if (!r[key] && o[key]) r[key] = o[key];
     }
@@ -662,8 +687,8 @@ async function leerFoto(file) {
     $("entrada").value = texto;
     $("ejemplo").hidden = true;
     aplicar(r);
-    const v = valores(), n = [v.banco, v.tel, v.ced, v.monto].filter(Boolean).length;
-    est.textContent = n === 4 ? "Foto leída. Revisa los datos abajo."
+    const v = valores(), n = [v.banco, v.tel, v.ced].filter(Boolean).length;
+    est.textContent = n === 3 ? "Foto leída. Revisa los datos abajo."
       : n > 0 ? "Foto leída, pero faltan datos. Revísalos y complétalos abajo."
       : "Se leyó la foto pero no se encontraron datos de pago. Mira el texto leído arriba.";
   } catch (e) {
@@ -704,20 +729,32 @@ function usarQR(raw) {
   cerrarQR();
   $("cajaGuardar").hidden = true; $("btnGuardar").hidden = false;
   const est = $("estadoFoto"); est.className = "estado";
-  const texto = textoDeQR(raw), r = parsear(texto);
+  // Un QR que es solo un bloque largo de letras al azar (cifrado por el banco) no trae datos legibles
+  const limpio = raw.replace(/\s/g, "");
+  let legible = true;
+  if (limpio.length >= 40 && /^[A-Za-z0-9+/=_?-]+$/.test(limpio)) {
+    try { legible = /^[\x20-\x7e\r\n\t\u00c0-\u00ff]+$/.test(atob(limpio.replace(/[?]/g, "").replace(/-/g, "+").replace(/_/g, "/"))); } catch (e) { legible = false; }
+  }
+  const texto = legible ? textoDeQR(raw) : "", r = parsear(texto);
   $("ejemplo").hidden = true; $("entrada").value = raw; aplicar(r);
+  if (!legible) {
+    est.className = "estado error";
+    est.textContent = "Este QR viene cifrado por el banco: solo la app del banco puede leerlo. Escanéalo desde tu app del banco, o escribe los datos a mano abajo y guárdalo como contacto.";
+    setTimeout(() => $("salida").scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+    return;
+  }
   const n = [r.banco, r.tel, r.ced].filter(Boolean).length;
   if (n === 3) { est.textContent = "QR leído. Toca \"Guardar contacto\" abajo para guardarlo (por ejemplo \"Negocio X\")."; abrirGuardar(); }
   else if (n > 0) { est.textContent = "QR leído, pero faltan datos. Complétalos abajo y guárdalo."; }
   else { est.className = "estado error"; est.textContent = "Este QR no trae los datos a la vista (algunos bancos los guardan cifrados). Arriba quedó lo que dice el QR. Si el negocio tiene los datos escritos, tómales una foto."; }
   setTimeout(() => $("salida").scrollIntoView({ behavior: "smooth", block: "center" }), 50);
 }
-function leerQRde(fuente, w, h) {
+function leerQRde(fuente, w, h, rapido) {
   const c = leerQRde.c || (leerQRde.c = document.createElement("canvas"));
-  const k = Math.min(1, 1000 / Math.max(w, h)); c.width = Math.round(w * k); c.height = Math.round(h * k);
+  const k = Math.min(1, (rapido ? 640 : 1200) / Math.max(w, h)); c.width = Math.round(w * k); c.height = Math.round(h * k);
   const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(fuente, 0, 0, c.width, c.height);
   const d = g.getImageData(0, 0, c.width, c.height);
-  const res = jsQR(d.data, c.width, c.height, { inversionAttempts: "attemptBoth" });
+  const res = jsQR(d.data, c.width, c.height, { inversionAttempts: rapido ? "dontInvert" : "attemptBoth" });
   return res && res.data ? res.data : null;
 }
 async function abrirQR() {
@@ -728,11 +765,17 @@ async function abrirQR() {
   $("visorQR").hidden = false; $("estadoQR").textContent = "Apunta la cámara al código QR";
   try {
     flujoQR = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
-    const v = $("videoQR"); v.srcObject = flujoQR; await v.play();
+    const v = $("videoQR"); v.muted = true; v.setAttribute("playsinline", ""); v.srcObject = flujoQR; await v.play();
     buscandoQR = true;
-    const paso = () => {
+    const inicio = Date.now(); let ultimo = 0;
+    const paso = (ahora) => {
       if (!buscandoQR) return;
-      if (v.readyState >= 2 && v.videoWidth) { const raw = leerQRde(v, v.videoWidth, v.videoHeight); if (raw) { usarQR(raw); return; } }
+      if (ahora - ultimo > 180 && v.readyState >= 2 && v.videoWidth) {   // unas 5 veces por segundo
+        ultimo = ahora;
+        const raw = leerQRde(v, v.videoWidth, v.videoHeight, true);
+        if (raw) { usarQR(raw); return; }
+        if (Date.now() - inicio > 12000) $("estadoQR").textContent = "Aún no lo detecto. Acércate, que el QR llene el cuadro, o elige una foto del QR.";
+      }
       requestAnimationFrame(paso);
     };
     requestAnimationFrame(paso);
@@ -785,6 +828,7 @@ function pintarContactos() {
   lista.textContent = "";
   $("vacio").hidden = contactos.length > 0;
   $("buscar").hidden = contactos.length < 6;
+  $("btnContactos").disabled = false;
   $("cuantos").textContent = contactos.length ? "(" + contactos.length + ")" : "";
   const orden = contactos.slice().sort((a, b) => (b.usado || 0) - (a.usado || 0));
   for (const c of orden) {
@@ -828,11 +872,16 @@ function compartirContacto(c) {
 function usarContacto(c) {
   $("ejemplo").hidden = true; $("estadoFoto").textContent = "";
   aplicar({ banco: c.banco, tel: c.tel, ced: c.ced });
-  c.usado = Date.now(); elegido = c.id; guardarContactos(); pintarContactos();
+  c.usado = Date.now(); elegido = c.id; guardarContactos(); mostrarContactos(false);
   $("salida").scrollIntoView({ behavior: "smooth", block: "center" });
   aviso(c.nombre + " listo para pagar");
 }
 $("buscar").addEventListener("input", pintarContactos);
+function mostrarContactos(abrir) {
+  $("panelContactos").hidden = !abrir; $("btnContactos").setAttribute("aria-expanded", String(abrir));
+  if (!abrir) { $("buscar").value = ""; porBorrar = null; pintarContactos(); }
+}
+$("btnContactos").addEventListener("click", () => mostrarContactos($("panelContactos").hidden));
 function abrirGuardar(nombre) {
   const v = valores();
   if (!v.banco || !v.tel || !v.ced) { aviso("Faltan banco, teléfono o cédula"); return; }
