@@ -172,9 +172,10 @@ details ul { padding-left: 18px; margin: 8px 0 0; }
   </section>
 
   <section>
-    <div class="label">Listo para pegar</div>
+    <div class="label">Listo para un pago nuevo</div>
     <pre class="out" id="salida"></pre>
-    <button class="primary big" id="btnCopiarTodo" type="button">Copiar todo</button>
+    <button class="primary big" id="btnCopiarPagar" type="button">Copiar para pagar</button>
+    <button id="btnCopiarTodo" type="button">Copiar todo (con monto, referencia y fecha)</button>
     <details>
       <summary>Datos para tu app (JSON)</summary>
       <pre class="out" id="json"></pre>
@@ -392,6 +393,13 @@ function valores() {
   return { banco: sel.value, tel: $("tel").value.trim(), ced: $("ced").value.trim().toUpperCase(),
     monto: $("monto").value.trim(), ref: $("ref").value.trim(), fecha: $("fecha").value.trim() };
 }
+// Solo lo que pide el banco para hacer un Pago Móvil nuevo
+function textoPagar() {
+  const v = valores();
+  return ["Banco: " + (v.banco ? nombreBanco(v.banco) : "—"),
+          "Teléfono: " + (v.tel || "—"),
+          "Cédula: " + (v.ced || "—")].join("\n");
+}
 function textoFinal() {
   const v = valores(), l = [];
   l.push("Banco: " + (v.banco ? nombreBanco(v.banco) : "—"));
@@ -423,7 +431,7 @@ function refrescar() {
   estado("st-banco", !!v.banco); estado("st-tel", /^04\d{9}$/.test(v.tel));
   estado("st-ced", /^[VEJGP]\d{5,10}$/.test(v.ced)); estado("st-monto", !!v.monto);
   $("f-ref").hidden = !v.ref; $("f-fecha").hidden = !v.fecha;
-  $("salida").textContent = textoFinal();
+  $("salida").textContent = textoPagar();
   $("json").textContent = JSON.stringify(datosJson(), null, 2);
 }
 function aplicar(r) {
@@ -604,7 +612,8 @@ document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click"
   copiar(v[k], "Copiado");
 }));
 $("btnCopiarJson").addEventListener("click", () => copiar(JSON.stringify(datosJson(), null, 2), "JSON copiado"));
-$("btnCopiarTodo").addEventListener("click", () => copiar(textoFinal(), "Datos copiados"));
+$("btnCopiarPagar").addEventListener("click", () => copiar(textoPagar(), "Copiado: banco, teléfono y cédula"));
+$("btnCopiarTodo").addEventListener("click", () => copiar(textoFinal(), "Copiado todo"));
 
 // Arranque: último texto usado o un ejemplo marcado
 let inicial = "";
