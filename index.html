@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Convertidor Pago Móvil</title>
+<style>
+/* Layout: una sola columna de teléfono. Arriba se pega, abajo sale la ficha lista para copiar. */
+:root {
+  --bg: #f2f5f4;
+  --surface: #ffffff;
+  --fg: #14211e;
+  --muted: #5b6b67;
+  --line: #d6dfdc;
+  --accent: #0b7a5c;
+  --accent-ink: #ffffff;
+  --soft: #e2f1eb;
+  --warn: #a15c00;
+  --warn-soft: #fdf1df;
+  --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1614; --surface: #17211e; --fg: #e6eeeb; --muted: #93a39f; --line: #2a3733;
+    --accent: #3fcf9f; --accent-ink: #06231a; --soft: #183129; --warn: #f0b45c; --warn-soft: #2e2414;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1614; --surface: #17211e; --fg: #e6eeeb; --muted: #93a39f; --line: #2a3733;
+  --accent: #3fcf9f; --accent-ink: #06231a; --soft: #183129; --warn: #f0b45c; --warn-soft: #2e2414;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 40px;
+}
+main { max-width: 520px; margin: 0 auto; display: grid; gap: 18px; }
+header h1 { font-size: 1.5rem; font-weight: 800; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+header p { margin: 4px 0 0; color: var(--muted); font-size: 0.95rem; }
+.label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+section { display: grid; gap: 10px; }
+textarea {
+  width: 100%; min-height: 130px; resize: vertical;
+  font: 500 0.95rem/1.5 var(--font-mono);
+  color: var(--fg); background: var(--surface);
+  border: 1.5px solid var(--line); border-radius: 12px; padding: 12px;
+}
+textarea:focus, input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--soft); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+button {
+  font: 700 0.95rem var(--font-body); border-radius: 10px; padding: 11px 16px; cursor: pointer;
+  border: 1.5px solid var(--line); background: var(--surface); color: var(--fg);
+}
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+button.big { width: 100%; padding: 15px; font-size: 1.05rem; }
+.tip { font-size: 0.85rem; color: var(--muted); margin: 0; }
+.card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 6px 14px; }
+.field { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.field:last-child { border-bottom: 0; }
+.field .label { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; }
+.field input, .field select {
+  min-width: 0; width: 100%;
+  font: 700 1.1rem var(--font-mono); font-variant-numeric: tabular-nums;
+  color: var(--fg); background: transparent; border: 1.5px solid transparent; border-radius: 8px; padding: 6px 6px;
+}
+.field input:hover, .field select:hover { border-color: var(--line); }
+.field button { padding: 8px 12px; font-size: 0.85rem; }
+.pill { font-size: 0.68rem; letter-spacing: 0.04em; padding: 2px 7px; border-radius: 99px; text-transform: none; font-weight: 700; }
+.pill.ok { background: var(--soft); color: var(--accent); }
+.pill.miss { background: var(--warn-soft); color: var(--warn); }
+pre.out {
+  margin: 0; white-space: pre-wrap; word-break: break-word;
+  font: 500 0.95rem/1.6 var(--font-mono); background: var(--soft); color: var(--fg);
+  border-radius: 12px; padding: 12px 14px;
+}
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  background: var(--fg); color: var(--bg); font-weight: 700; padding: 10px 16px; border-radius: 99px;
+  font-size: 0.9rem; opacity: 0; transition: opacity .2s; pointer-events: none;
+}
+.toast.show { opacity: 1; }
+.foto { display: grid; gap: 8px; }
+.foto label.big { display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer;
+  background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: 1.1rem; border-radius: 14px; padding: 18px; }
+.foto label.big:focus-within { outline: 3px solid var(--fg); outline-offset: 2px; }
+.foto input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.foto svg { width: 24px; height: 24px; }
+.estado { font-size: 0.9rem; font-weight: 700; color: var(--muted); margin: 0; min-height: 1.2em; }
+.estado.error { color: var(--warn); }
+.o { text-align: center; color: var(--muted); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+.example { font-size: 0.8rem; color: var(--warn); font-weight: 700; }
+details { font-size: 0.9rem; color: var(--muted); }
+details summary { cursor: pointer; font-weight: 700; color: var(--fg); }
+details ul { padding-left: 18px; margin: 8px 0 0; }
+@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+</style>
+</head>
+<body>
+
+
+<main>
+  <header>
+    <h1>Convertidor Pago Móvil</h1>
+    <p>Pega el mensaje con los datos y copia el resultado listo para tu banco.</p>
+  </header>
+
+  <section class="foto">
+    <label class="big" for="foto" id="btnFoto">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+      Tomar foto
+      <input type="file" id="foto" accept="image/*">
+    </label>
+    <p class="tip">Funciona mejor con una captura de pantalla del comprobante. También sirve una foto de un papel con letra clara. La foto se lee dentro de tu teléfono. La primera vez necesita internet para bajar el lector (unos 3 MB).</p>
+    <p class="estado" id="estadoFoto" role="status" aria-live="polite"></p>
+    <div class="o">o pega el texto</div>
+  </section>
+
+  <section>
+    <label class="label" for="entrada">Pega aquí los datos</label>
+    <textarea id="entrada" placeholder="Ej: Banesco 0414-123.45.67 CI 12.345.678 monto 250,50 Bs"></textarea>
+    <div class="row">
+      <button class="primary" id="btnConvertir" type="button">Convertir</button>
+      <button id="btnLimpiar" type="button">Borrar</button>
+    </div>
+    <p class="tip">Si la foto no se lee bien: ábrela en tu galería, deja el dedo apretado sobre el texto, toca Copiar y pégalo aquí.</p>
+  </section>
+
+  <section>
+    <div class="label">Revisa los datos <span id="ejemplo" class="example" hidden>· ejemplo</span></div>
+    <div class="card">
+      <div class="field">
+        <div class="label">Banco <span class="pill" id="st-banco"></span></div>
+        <select id="banco" aria-label="Banco"></select>
+        <button type="button" data-copy="banco">Copiar</button>
+      </div>
+      <div class="field">
+        <div class="label">Teléfono <span class="pill" id="st-tel"></span></div>
+        <input id="tel" inputmode="numeric" autocomplete="off" aria-label="Teléfono">
+        <button type="button" data-copy="tel">Copiar</button>
+      </div>
+      <div class="field">
+        <div class="label">Cédula / RIF <span class="pill" id="st-ced"></span></div>
+        <input id="ced" autocomplete="off" aria-label="Cédula o RIF">
+        <button type="button" data-copy="ced">Copiar</button>
+      </div>
+      <div class="field">
+        <div class="label">Monto (Bs) <span class="pill" id="st-monto"></span></div>
+        <input id="monto" inputmode="decimal" autocomplete="off" aria-label="Monto">
+        <button type="button" data-copy="monto">Copiar</button>
+      </div>
+      <div class="field" id="f-ref" hidden>
+        <div class="label">Referencia</div>
+        <input id="ref" inputmode="numeric" autocomplete="off" aria-label="Referencia">
+        <button type="button" data-copy="ref">Copiar</button>
+      </div>
+      <div class="field" id="f-fecha" hidden>
+        <div class="label">Fecha</div>
+        <input id="fecha" autocomplete="off" aria-label="Fecha">
+        <button type="button" data-copy="fecha">Copiar</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="label">Listo para pegar</div>
+    <pre class="out" id="salida"></pre>
+    <button class="primary big" id="btnCopiarTodo" type="button">Copiar todo</button>
+    <details>
+      <summary>Datos para tu app (JSON)</summary>
+      <pre class="out" id="json"></pre>
+      <div class="row" style="margin-top:8px"><button id="btnCopiarJson" type="button">Copiar JSON</button></div>
+    </details>
+  </section>
+
+  <details>
+    <summary>Qué reconoce</summary>
+    <ul>
+      <li>Banco por nombre (Banesco, Venezuela, BDV, Mercantil, Provincial…) o por código de 4 dígitos (0134, 0102…).</li>
+      <li>Teléfono 0412, 0414, 0416, 0422, 0424 o 0426, también con +58 o 58.</li>
+      <li>Cédula con V, E, o RIF con J, G, P, con o sin puntos.</li>
+      <li>Monto con "Bs", "monto" o "total". Se escribe con coma decimal: 1250,50.</li>
+      <li>En comprobantes ya hechos, también la referencia y la fecha.</li>
+    </ul>
+    <p>Nada sale de tu teléfono: ni el texto ni las fotos. Pegar texto funciona sin internet.</p>
+  </details>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ==== Inicio pago-movil-parser.js (copia exacta) ==== */
+/**
+ * pago-movil-parser.js
+ * Extrae datos de Pago Móvil (Venezuela) de un texto libre.
+ * Sin dependencias ni DOM: sirve en navegador, Node o React Native.
+ *
+ *   extraerPagoMovil("Banesco 0414-123.45.67 CI 12.345.678 Bs 250,50")
+ *   => { banco: { codigo: "0134", nombre: "Banesco" }, telefono: "04141234567",
+ *        cedula: "V12345678", monto: 250.5, montoTexto: "250,50",
+ *        referencia: null, fecha: null, faltan: [], completo: true }
+ *   referencia y fecha salen de comprobantes ya hechos; no cuentan en "faltan".
+ */
+const BANCOS = [
+  ["0102","Banco de Venezuela",["banco de venezuela","bdv","venezuela"]],
+  ["0104","Venezolano de Crédito",["venezolano de credito","venezolano"]],
+  ["0105","Mercantil",["mercantil"]],
+  ["0108","Provincial",["provincial","bbva"]],
+  ["0114","Bancaribe",["bancaribe"]],
+  ["0115","Banco Exterior",["exterior"]],
+  ["0128","Banco Caroní",["caroni"]],
+  ["0134","Banesco",["banesco"]],
+  ["0137","Sofitasa",["sofitasa"]],
+  ["0138","Banco Plaza",["plaza"]],
+  ["0146","Bangente",["bangente"]],
+  ["0151","BFC Fondo Común",["fondo comun","bfc"]],
+  ["0156","100% Banco",["100% banco","100 banco","100%"]],
+  ["0157","DelSur",["delsur","del sur"]],
+  ["0163","Banco del Tesoro",["tesoro"]],
+  ["0166","Banco Agrícola",["agricola"]],
+  ["0168","Bancrecer",["bancrecer"]],
+  ["0169","R4 / Mi Banco",["mi banco","mibanco","r4"]],
+  ["0171","Banco Activo",["activo"]],
+  ["0172","Bancamiga",["bancamiga"]],
+  ["0173","Banco Internacional de Desarrollo",["internacional de desarrollo"]],
+  ["0174","Banplus",["banplus"]],
+  ["0175","Banco Digital de los Trabajadores",["bicentenario","digital de los trabajadores","bdt"]],
+  ["0177","Banfanb",["banfanb"]],
+  ["0178","N58 Banco Digital",["n58"]],
+  ["0191","BNC Nacional de Crédito",["nacional de credito","bnc"]],
+];
+const quitarAcentos = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+// En comprobantes ya hechos se quitan los datos de quien PAGA (origen),
+// para quedarse con los de quien RECIBE (destino / beneficiario).
+function quitarDatosDeOrigen(texto) {
+  const esOrigen = l => /\b(origen|ordenante|emisor|pagador|remitente|debito|desde)\b/.test(l);
+  const esOtraParte = l => /\b(destino|destinatario|beneficiario|receptor|monto|referencia|fecha|concepto)\b/.test(l);
+  let saltando = false;
+  return texto.split("\n").filter(linea => {
+    const l = quitarAcentos(linea.toLowerCase());
+    if (esOrigen(l) && !esOtraParte(l)) { if (!/\d/.test(l)) saltando = true; return false; }
+    if (saltando && esOtraParte(l)) saltando = false;
+    return !saltando;
+  }).join("\n");
+}
+
+function parsear(texto) {
+  let t = " " + quitarDatosDeOrigen(texto.replace(/\r/g, "")) + " ";
+  const r = { banco: "", tel: "", ced: "", monto: "", ref: "", fecha: "" };
+  let m;
+
+  // Comprobantes: referencia y fecha primero, para que no se confundan con cédula o monto
+  m = t.match(/(?:n[uú]mero\s+de\s+)?(?:referencia|ref\.?|operaci[oó]n|comprobante|nro\.?\s*ref\.?)\s*(?:n[°ºo.]*\s*)?[:#.]?\s*(\d{4,20})/i);
+  if (m) { r.ref = m[1]; t = t.replace(m[0], " "); }
+  m = t.match(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4}|\d{2})\b/);
+  if (m) {
+    const anio = m[3].length === 2 ? "20" + m[3] : m[3];
+    r.fecha = m[1].padStart(2, "0") + "/" + m[2].padStart(2, "0") + "/" + anio;
+    t = t.replace(m[0], " ");
+  }
+  // Cuentas enmascaradas (0102-****-1234) fuera: suelen ser la cuenta del que paga
+  t = t.replace(/\b\d{4}[\s-]*[*•x.]{3,}[\s\d*•x.-]*/gi, " ");
+  // Horas tipo 10:35 a.m. fuera, para que no parezcan montos
+  t = t.replace(/\b\d{1,2}:\d{2}(?::\d{2})?\s*(?:[ap]\.?\s?m\.?)?/gi, " ");
+
+  // Teléfono: 04XX + 7 dígitos, con separadores o +58
+  const reTel = /(?:\+?58[\s.-]*|\b0)(4(?:12|14|16|22|24|26))[\s.\-)]*(\d{3})[\s.-]*(\d{2})[\s.-]*(\d{2})(?!\d)/;
+  m = t.match(reTel);
+  if (m) { r.tel = "0" + m[1] + m[2] + m[3] + m[4]; t = t.replace(m[0], " "); }
+
+  // Referencia sin etiqueta: número largo de 10 a 20 dígitos que no es teléfono
+  if (!r.ref) {
+    m = t.match(/(?<![\d.,])(\d{10,20})(?![\d.,])/);
+    if (m) { r.ref = m[1]; t = t.replace(m[0], " "); }
+  }
+
+  // Cédula / RIF con letra
+  const reCedLetra = /\b([VEJGP])[\s.\-:]*(\d{1,3}(?:[.\s]?\d{3}){1,2}(?:-?\d)?)(?!\d)/i;
+  m = t.match(reCedLetra);
+  if (m) {
+    r.ced = m[1].toUpperCase() + m[2].replace(/\D/g, "");
+    t = t.replace(m[0], " ");
+  } else {
+    // Cédula con etiqueta: CI, C.I., cédula, RIF
+    const reCedEtq = /(c\.?\s?i\.?|c[eé]dula|rif|documento|id)\s*[:#.\-]?\s*(\d{1,3}(?:[.\s]?\d{3}){1,2})(?!\d)/i;
+    m = t.match(reCedEtq);
+    if (m) {
+      const letra = /rif/i.test(m[1]) ? "J" : "V";
+      r.ced = letra + m[2].replace(/\D/g, "");
+      t = t.replace(m[0], " ");
+    } else {
+      // Número suelto de 6 a 9 dígitos (con o sin puntos): se asume cédula V
+      m = t.match(/(?<![\d.,])(\d{1,3}\.\d{3}\.\d{3}|\d{6,9})(?![\d.,])/);
+      if (m) { r.ced = "V" + m[1].replace(/\D/g, ""); t = t.replace(m[0], " "); }
+    }
+  }
+
+  // Banco: código de 4 dígitos o nombre
+  const plano = quitarAcentos(t.toLowerCase());
+  const reCod = /(?<![\d.,])(01\d{2})(?![\d.,])/;
+  m = plano.match(reCod);
+  if (m && BANCOS.some(b => b[0] === m[1])) {
+    r.banco = m[1];
+    t = t.replace(new RegExp("(?<![\\d.,])" + m[1] + "(?![\\d.,])"), " ");
+  } else {
+    // nombres más largos primero para que "banco de venezuela" gane a "venezuela"
+    const alias = BANCOS.flatMap(([c,,as]) => as.map(a => [c,a])).sort((a,b) => b[1].length - a[1].length);
+    for (const [c,a] of alias) {
+      const esc = a.replace(/[.*+?^${}()|[\]\\%]/g, "\\$&");
+      if (new RegExp("(^|[^a-z0-9])" + esc + "($|[^a-z0-9])").test(plano)) { r.banco = c; break; }
+    }
+  }
+
+  // Monto: con etiqueta o con Bs
+  const num = "(\\d{1,3}(?:[.\\s]\\d{3})+(?:,\\d{1,2})?|\\d{1,3}(?:,\\d{3})+(?:\\.\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?)";
+  const reMonto = [
+    new RegExp("(?:monto|total|pagar|pago de|cantidad|importe)\\s*[:=]?\\s*(?:bs\\.?\\s*[sfd]?\\.?\\s*)?" + num, "i"),
+    new RegExp("(?:bs\\.?\\s*[sfd]?\\.?|bol[ií]vares)\\s*" + num, "i"),
+    new RegExp(num + "\\s*(?:bs\\b|bs\\.|bol[ií]vares)", "i"),
+  ];
+  for (const re of reMonto) {
+    m = t.match(re);
+    if (m) { r.monto = normalizarMonto(m[1]); break; }
+  }
+  if (!r.monto) {
+    // Último número que quede suelto en el texto
+    const resto = t.match(new RegExp("(?<![\\d.,])" + num + "(?![\\d.,])", "g"));
+    if (resto) r.monto = normalizarMonto(resto[resto.length - 1]);
+  }
+  return r;
+}
+
+function normalizarMonto(s) {
+  s = s.replace(/\s/g, "");
+  const ultPunto = s.lastIndexOf("."), ultComa = s.lastIndexOf(",");
+  let entero, dec = "";
+  if (ultPunto > -1 && ultComa > -1) {
+    const sepDec = ultPunto > ultComa ? "." : ",";
+    const i = s.lastIndexOf(sepDec);
+    entero = s.slice(0, i).replace(/\D/g, ""); dec = s.slice(i + 1);
+  } else if (ultComa > -1 || ultPunto > -1) {
+    const i = Math.max(ultComa, ultPunto);
+    const despues = s.slice(i + 1);
+    if (despues.length === 3 && (s.match(/[.,]/g) || []).length >= 1 && s.slice(0, i).length <= 3) {
+      entero = s.replace(/\D/g, ""); // 1.250 = mil doscientos cincuenta
+    } else {
+      entero = s.slice(0, i).replace(/\D/g, ""); dec = despues;
+    }
+  } else entero = s;
+  entero = String(parseInt(entero || "0", 10));
+  dec = (dec + "00").slice(0, 2);
+  return entero + "," + dec;
+}
+
+
+function extraerPagoMovil(texto) {
+  const r = parsear(String(texto || ""));
+  const b = BANCOS.find(x => x[0] === r.banco);
+  const res = {
+    banco: b ? { codigo: b[0], nombre: b[1] } : null,
+    telefono: r.tel || null,
+    cedula: r.ced || null,
+    monto: r.monto ? Number(r.monto.replace(",", ".")) : null,
+    montoTexto: r.monto || null,
+    referencia: r.ref || null,
+    fecha: r.fecha || null,
+  };
+  res.faltan = ["banco", "telefono", "cedula", "monto"].filter(k => res[k] === null);
+  res.completo = res.faltan.length === 0;
+  return res;
+}
+
+if (typeof module !== "undefined" && module.exports) module.exports = { extraerPagoMovil, BANCOS, normalizarMonto };
+/* ==== Fin pago-movil-parser.js ==== */
+
+const $ = id => document.getElementById(id);
+const sel = $("banco");
+sel.innerHTML = '<option value="">— Elegir banco —</option>' +
+  BANCOS.map(([c,n]) => `<option value="${c}">${c} · ${n}</option>`).join("");
+
+function nombreBanco(c) { const b = BANCOS.find(x => x[0] === c); return b ? `${c} ${b[1]}` : ""; }
+function valores() {
+  return { banco: sel.value, tel: $("tel").value.trim(), ced: $("ced").value.trim().toUpperCase(),
+    monto: $("monto").value.trim(), ref: $("ref").value.trim(), fecha: $("fecha").value.trim() };
+}
+function textoFinal() {
+  const v = valores(), l = [];
+  l.push("Banco: " + (v.banco ? nombreBanco(v.banco) : "—"));
+  l.push("Teléfono: " + (v.tel || "—"));
+  l.push("Cédula: " + (v.ced || "—"));
+  if (v.monto) l.push("Monto: Bs " + v.monto);
+  if (v.ref) l.push("Referencia: " + v.ref);
+  if (v.fecha) l.push("Fecha: " + v.fecha);
+  return l.join("\n");
+}
+function datosJson() {
+  const v = valores(), b = BANCOS.find(x => x[0] === v.banco);
+  const d = {
+    banco: b ? { codigo: b[0], nombre: b[1] } : null,
+    telefono: v.tel || null, cedula: v.ced || null,
+    monto: v.monto ? Number(v.monto.replace(/\./g, "").replace(",", ".")) : null,
+    montoTexto: v.monto || null,
+    referencia: v.ref || null, fecha: v.fecha || null,
+  };
+  d.faltan = ["banco","telefono","cedula","monto"].filter(k => d[k] === null);
+  d.completo = d.faltan.length === 0;
+  return d;
+}
+function estado(id, ok) {
+  const el = $(id); el.className = "pill " + (ok ? "ok" : "miss"); el.textContent = ok ? "encontrado" : "falta";
+}
+function refrescar() {
+  const v = valores();
+  estado("st-banco", !!v.banco); estado("st-tel", /^04\d{9}$/.test(v.tel));
+  estado("st-ced", /^[VEJGP]\d{5,10}$/.test(v.ced)); estado("st-monto", !!v.monto);
+  $("f-ref").hidden = !v.ref; $("f-fecha").hidden = !v.fecha;
+  $("salida").textContent = textoFinal();
+  $("json").textContent = JSON.stringify(datosJson(), null, 2);
+}
+function aplicar(r) {
+  sel.value = r.banco || ""; $("tel").value = r.tel || ""; $("ced").value = r.ced || "";
+  $("monto").value = r.monto || ""; $("ref").value = r.ref || ""; $("fecha").value = r.fecha || "";
+  refrescar();
+}
+function convertir() {
+  $("ejemplo").hidden = true;
+  aplicar(parsear($("entrada").value));
+  try { localStorage.setItem("pm-ultimo", $("entrada").value); } catch (e) {}
+}
+
+let toastT;
+function aviso(msg) {
+  const el = $("toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 1600);
+}
+function copiar(texto, msg) {
+  if (!texto) { aviso("No hay nada que copiar"); return; }
+  const respaldo = () => {
+    const ta = document.createElement("textarea"); ta.value = texto; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+    ta.remove(); aviso(ok ? msg : "Mantén presionado el texto para copiarlo");
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(texto).then(() => aviso(msg), respaldo);
+  } else respaldo();
+}
+
+/* ---- Leer foto dentro del teléfono (Tesseract.js, se baja solo al usarlo) ---- */
+const TESSERACT_URL = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+let lector = null;
+function cargarScript(src) {
+  return new Promise((ok, mal) => {
+    const s = document.createElement("script"); s.src = src; s.onload = ok;
+    s.onerror = () => mal(new Error("sin-internet")); document.head.appendChild(s);
+  });
+}
+async function prepararLector(est) {
+  if (lector) return lector;
+  est.textContent = "Bajando el lector de fotos (solo la primera vez)…";
+  if (!window.Tesseract) await cargarScript(TESSERACT_URL);
+  lector = await Tesseract.createWorker("spa", 1, {
+    logger: m => { if (m.status === "recognizing text") est.textContent = "Leyendo la foto… " + Math.round(m.progress * 100) + "%"; }
+  });
+  return lector;
+}
+// Achica la foto y la pasa a gris. Si el fondo es oscuro (modo oscuro), la invierte.
+function cargarImagen(file) {
+  return new Promise((ok, mal) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); ok(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); mal(new Error("imagen")); };
+    img.src = url;
+  });
+}
+function lienzoDe(img, modo) {
+  const max = 2400, k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(img, 0, 0, c.width, c.height);
+  if (modo === "original") return c;
+  const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+  let suma = 0;
+  for (let i = 0; i < p.length; i += 4) { const y = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2]; p[i] = y; suma += y; }
+  const invertir = suma / (p.length / 4) < 120;
+  for (let i = 0; i < p.length; i += 4) {
+    let y = invertir ? 255 - p[i] : p[i];
+    y = Math.max(0, Math.min(255, (y - 128) * 1.3 + 128));
+    p[i] = p[i + 1] = p[i + 2] = y;
+  }
+  g.putImageData(d, 0, 0);
+  return c;
+}
+// Quita iconos (por ejemplo el cuadrito de "copiar") que el lector confunde con un dígito
+// pegado al final de un número: ese "dígito" es mucho más ancho o alto que los demás.
+function textoSinIconos(data) {
+  let texto = (data.text || "").trim();
+  for (const w of data.words || []) {
+    if (!/^\d{5,}$/.test(w.text) || !w.symbols || w.symbols.length < 5) continue;
+    const s = w.symbols.map(x => ({ t: x.text, w: x.bbox.x1 - x.bbox.x0, h: x.bbox.y1 - x.bbox.y0 }));
+    const med = k => { const v = s.slice(0, -1).map(x => x[k]).sort((a, b) => a - b); return v[Math.floor(v.length / 2)]; };
+    const mw = med("w"), mh = med("h");
+    let fin = s.length;
+    while (fin > 4 && (s[fin - 1].w > mw * 1.6 && s[fin - 1].h > mh * 1.15)) fin--;
+    if (fin < s.length) texto = texto.replace(w.text, w.text.slice(0, fin));
+  }
+  return texto;
+}
+const cuantosDatos = t => { const r = parsear(t); return [r.banco, r.tel, r.ced, r.monto, r.ref].filter(Boolean).length; };
+async function leerFoto(file) {
+  const est = $("estadoFoto"), btn = $("btnFoto");
+  est.className = "estado"; btn.classList.add("ocupado");
+  let etapa = "lector";
+  try {
+    const w = await prepararLector(est);
+    etapa = "imagen";
+    const img = await cargarImagen(file);
+    etapa = "lectura";
+    est.textContent = "Leyendo la foto…";
+    let texto = textoSinIconos((await w.recognize(lienzoDe(img, "mejorada"))).data);
+    // Si salió poco, se prueba otra vez con la foto tal cual
+    if (cuantosDatos(texto) < 3) {
+      est.textContent = "Probando otra vez con la foto original…";
+      const otro = textoSinIconos((await w.recognize(lienzoDe(img, "original"))).data);
+      if (cuantosDatos(otro) > cuantosDatos(texto) || (!texto && otro)) texto = otro;
+    }
+    if (!texto) throw new Error("vacio");
+    $("entrada").value = texto;
+    convertir();
+    const v = valores(), n = [v.banco, v.tel, v.ced, v.monto].filter(Boolean).length;
+    est.textContent = n === 4 ? "Foto leída. Revisa los datos abajo."
+      : n > 0 ? "Foto leída, pero faltan datos. Revísalos y complétalos abajo."
+      : "Se leyó la foto pero no se encontraron datos de pago. Mira el texto leído arriba.";
+  } catch (e) {
+    est.className = "estado error";
+    const msg = String((e && (e.message || e)) || "");
+    if (msg === "vacio") est.textContent = "No se encontró texto en la foto. Mejor usa una captura de pantalla del comprobante, o tómala de cerca, derecha y con buena luz.";
+    else if (msg === "imagen") est.textContent = "No se pudo abrir esa imagen. Prueba con otra.";
+    else if (etapa === "lector") { lector = null; est.textContent = "El lector de fotos no pudo arrancar aquí. Abre la página desde su enlace (no desde la vista previa) y con internet. Detalle: " + msg.slice(0, 120); }
+    else est.textContent = "Hubo un problema leyendo la foto. Prueba con una captura de pantalla. Detalle: " + msg.slice(0, 120);
+  } finally {
+    btn.classList.remove("ocupado"); $("foto").value = "";
+  }
+}
+$("foto").addEventListener("change", () => { const f = $("foto").files[0]; if (f) leerFoto(f); });
+
+$("btnConvertir").addEventListener("click", convertir);
+$("entrada").addEventListener("paste", () => setTimeout(convertir, 0));
+$("btnLimpiar").addEventListener("click", () => { $("entrada").value = ""; aplicar({}); $("estadoFoto").textContent = ""; $("entrada").focus(); });
+["tel","ced","monto","ref","fecha"].forEach(id => $(id).addEventListener("input", refrescar));
+sel.addEventListener("change", refrescar);
+document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => {
+  const k = b.dataset.copy, v = valores();
+  copiar(v[k], "Copiado");
+}));
+$("btnCopiarJson").addEventListener("click", () => copiar(JSON.stringify(datosJson(), null, 2), "JSON copiado"));
+$("btnCopiarTodo").addEventListener("click", () => copiar(textoFinal(), "Datos copiados"));
+
+// Arranque: último texto usado o un ejemplo marcado
+let inicial = "";
+try { inicial = localStorage.getItem("pm-ultimo") || ""; } catch (e) {}
+if (inicial) { $("entrada").value = inicial; convertir(); }
+else {
+  $("entrada").value = "Pago móvil Banesco\nTlf: 0414-123.45.67\nCI: V-12.345.678\nMonto: Bs. 1.250,50";
+  aplicar(parsear($("entrada").value)); $("ejemplo").hidden = false;
+}
+</script>
+</body>
+</html>
