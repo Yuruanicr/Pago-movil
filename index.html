@@ -66,11 +66,12 @@ button.big { width: 100%; padding: 15px; font-size: 1.05rem; }
 .card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 6px 14px; }
 .field { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .field:last-child { border-bottom: 0; }
+.field .por-revisar { border-color: var(--warn); background: var(--warn-soft); }
 .field .label { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; }
 .field input, .field select {
   min-width: 0; width: 100%;
   font: 700 1.1rem var(--font-mono); font-variant-numeric: tabular-nums;
-  color: var(--fg); background: transparent; border: 1.5px solid transparent; border-radius: 8px; padding: 6px 6px;
+  color: var(--fg); background: var(--bg); border: 1.5px solid var(--line); border-radius: 8px; padding: 8px 8px;
 }
 .field input:hover, .field select:hover { border-color: var(--line); }
 .field button { padding: 8px 12px; font-size: 0.85rem; }
@@ -100,7 +101,7 @@ pre.out {
 .o { text-align: center; color: var(--muted); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
 .botones-foto { display: grid; gap: 8px; }
 .botones-foto.ocupado { opacity: .6; pointer-events: none; }
-.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.uno { display: grid; gap: 8px; }
 .medio { display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; font: 800 0.95rem var(--font-body);
   background: var(--surface); color: var(--accent); border: 1.5px solid var(--accent); border-radius: 12px; padding: 13px 8px; text-align: center; }
 .medio svg { width: 20px; height: 20px; flex: none; }
@@ -170,32 +171,19 @@ details ul { padding-left: 18px; margin: 8px 0 0; }
         Tomar foto
         <input type="file" id="foto" accept="image/*" capture="environment">
       </label>
-      <div class="dos">
+      <div class="uno">
         <label class="medio" for="captura">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>
           Elegir captura
           <input type="file" id="captura" accept="image/*">
         </label>
-        <button class="medio" id="btnQR" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg>
-          Escanear QR
-        </button>
       </div>
     </div>
-    <p class="tip">"Elegir captura" abre tu galería: ahí escoges la captura del comprobante (es lo que mejor se lee). "Escanear QR" lee el código de un negocio. Todo se lee dentro de tu teléfono. La primera vez necesita internet para bajar el lector.</p>
+    <p class="tip">"Elegir captura" abre tu galería: ahí escoges la captura del comprobante (es lo que mejor se lee). También sirve un papel escrito a mano. Todo se lee dentro de tu teléfono. La primera vez necesita internet para bajar el lector.</p>
     <p class="estado" id="estadoFoto" role="status" aria-live="polite"></p>
     <div class="o">o pega el texto</div>
   </section>
 
-  <div class="visor" id="visorQR" hidden>
-    <video id="videoQR" playsinline muted></video>
-    <div class="marco" aria-hidden="true"></div>
-    <div class="pie">
-      <p id="estadoQR">Apunta la cámara al código QR</p>
-      <div class="row">
-        <label class="boton-claro" for="fotoQR">Elegir foto del QR<input type="file" id="fotoQR" accept="image/*"></label>
-        <button id="btnCerrarQR" type="button">Cerrar</button>
-      </div>
     </div>
   </div>
 
@@ -211,6 +199,7 @@ details ul { padding-left: 18px; margin: 8px 0 0; }
 
   <section>
     <div class="label">Revisa los datos <span id="ejemplo" class="example" hidden>· ejemplo</span></div>
+    <p class="tip">Toca cualquier dato para corregirlo. Lo que copias es lo que ves aquí.</p>
     <div class="card">
       <div class="field">
         <div class="label">Banco <span class="pill" id="st-banco"></span></div>
@@ -278,7 +267,7 @@ details ul { padding-left: 18px; margin: 8px 0 0; }
       <li>En comprobantes ya hechos, también la referencia y la fecha.</li>
     </ul>
     <p>Nada sale de tu teléfono: ni el texto ni las fotos. Pegar texto funciona sin internet.</p>
-    <p>Versión 29-nov · 10</p>
+    <p>Versión 29-nov · 11</p>
   </details>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -342,8 +331,40 @@ function quitarDatosDeOrigen(texto) {
   }).join("\n");
 }
 
+// Arregla letras que el lector confunde con números dentro de grupos que son casi todo números
+// (por ejemplo "O/72" -> "0172", "0l72" -> "0172"), típico en papel escrito a mano.
+function arreglarDigitos(texto) {
+  const mapa = { O: "0", o: "0", Q: "0", D: "0", I: "1", l: "1", "|": "1", "/": "1", S: "5", Z: "2", B: "8" };
+  return texto.replace(/[0-9OoQDIl|\/SZB]{4,}/g, g => {
+    const digitos = (g.match(/\d/g) || []).length;
+    return digitos >= 2 && digitos >= g.length / 2 ? g.replace(/[OoQDIl|\/SZB]/g, c => mapa[c]) : g;
+  });
+}
+// Distancia entre dos palabras (cuántas letras hay que cambiar)
+function distancia(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+// Busca un nombre de banco aunque el lector haya cambiado una o dos letras ("Banca PIga" -> Bancamiga)
+function bancoParecido(plano) {
+  const junto = plano.replace(/[^a-z]/g, "");
+  let mejor = null;
+  for (const [c, , as] of BANCOS) for (const a of as) {
+    const n = a.replace(/[^a-z]/g, ""); if (n.length < 6) continue;
+    const tope = n.length >= 9 ? 2 : 1;
+    for (let i = 0; i + n.length <= junto.length; i++) {
+      const dd = distancia(junto.slice(i, i + n.length), n);
+      if (dd <= tope && (!mejor || dd < mejor.d)) mejor = { c, d: dd };
+    }
+  }
+  return mejor ? mejor.c : "";
+}
+
 function parsear(texto) {
-  let t = " " + quitarDatosDeOrigen(texto.replace(/\r/g, "")) + " ";
+  let t = " " + arreglarDigitos(quitarDatosDeOrigen(texto.replace(/\r/g, ""))) + " ";
   const r = { banco: "", tel: "", ced: "", monto: "", ref: "", fecha: "" };
   let m;
 
@@ -407,6 +428,7 @@ function parsear(texto) {
       const esc = a.replace(/[.*+?^${}()|[\]\\%]/g, "\\$&");
       if (new RegExp("(^|[^a-z0-9])" + esc + "($|[^a-z0-9])").test(plano)) { r.banco = c; break; }
     }
+    if (!r.banco) r.banco = bancoParecido(plano);
   }
 
   // Monto: con etiqueta o con Bs
@@ -422,8 +444,10 @@ function parsear(texto) {
   }
   if (!r.monto) {
     // Último número que quede suelto en el texto
-    const resto = t.match(new RegExp("(?<![\\d.,])" + num + "(?![\\d.,])", "g"));
-    if (resto) r.monto = normalizarMonto(resto[resto.length - 1]);
+    // (no pegado a letras como "P2P", y no un número largo que parezca teléfono o cédula)
+    const resto = (t.match(new RegExp("(?<![\\w.,/])" + num + "(?![\\w.,/])", "g")) || [])
+      .filter(s => /[.,]/.test(s) || s.length <= 5);
+    if (resto.length) r.monto = normalizarMonto(resto[resto.length - 1]);
   }
   return r;
 }
@@ -519,6 +543,10 @@ function refrescar() {
   estado("st-banco", !!v.banco); estado("st-tel", /^04\d{9}$/.test(v.tel));
   estado("st-ced", /^[VEJGP]\d{5,10}$/.test(v.ced)); estado("st-monto", !!v.monto);
   $("f-ref").hidden = !v.ref; $("f-fecha").hidden = !v.fecha;
+  // lo que falta o no tiene la forma correcta queda marcado para corregirlo a mano
+  sel.classList.toggle("por-revisar", !v.banco);
+  $("tel").classList.toggle("por-revisar", !/^04\d{9}$/.test(v.tel));
+  $("ced").classList.toggle("por-revisar", !/^[VEJGP]\d{5,10}$/.test(v.ced));
   $("salida").textContent = textoPagar();
 }
 function aplicar(r) {
@@ -584,7 +612,7 @@ async function cargarImagen(file) {
 // "binaria" (blanco y negro puro, bueno para fotos a otra pantalla) u "original".
 function lienzoDe(img, modo, giro = 0) {
   const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
-  const max = 1800, k = Math.min(1, max / Math.max(W, H));
+  const max = modo === "manuscrito" ? 1300 : 1800, k = Math.min(1, max / Math.max(W, H));
   const w = Math.max(1, Math.round(W * k)), hh = Math.max(1, Math.round(H * k));
   const lado = giro % 180 !== 0;
   const c = lienzoDe.c || (lienzoDe.c = document.createElement("canvas")); c.width = lado ? hh : w; c.height = lado ? w : hh;
@@ -595,19 +623,20 @@ function lienzoDe(img, modo, giro = 0) {
   const d = g.getImageData(0, 0, c.width, c.height), p = d.data, n = p.length / 4;
   // gris tomando el canal más oscuro: el texto verde o azul sale más negro
   const gris = new Uint8ClampedArray(n); let suma = 0;
+  // "manuscrito": mira rojo+verde (la tinta azul/negra sale muy oscura, la cuadrícula celeste no)
   // "tinta": usa el canal rojo, donde la tinta azul o verde sale oscura y las rayas celestes del cuaderno casi desaparecen
-  for (let i = 0, j = 0; j < n; i += 4, j++) { const y = modo === "tinta" ? p[i] : Math.min(p[i], p[i + 1], p[i + 2]) * 0.5 + (0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2]) * 0.5; gris[j] = y; suma += y; }
+  for (let i = 0, j = 0; j < n; i += 4, j++) { const y = modo === "manuscrito" ? (p[i] + p[i + 1]) / 2 : modo === "tinta" ? p[i] : Math.min(p[i], p[i + 1], p[i + 2]) * 0.5 + (0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2]) * 0.5; gris[j] = y; suma += y; }
   const invertir = suma / n < 120;
-  if (modo === "binaria" || modo === "tinta") {
+  if (modo === "binaria" || modo === "tinta" || modo === "manuscrito") {
     // umbral adaptativo: compara cada punto con el promedio de su zona (quita reflejos y sombras)
-    const cw = c.width, ch = c.height, r = Math.max(8, Math.round(Math.min(cw, ch) / 40));
+    const cw = c.width, ch = c.height, r = modo === "manuscrito" ? Math.max(12, Math.round(Math.min(cw, ch) / 40)) : Math.max(8, Math.round(Math.min(cw, ch) / 40));
     const integ = new Float64Array((cw + 1) * (ch + 1));
     for (let y = 0; y < ch; y++) { let fila = 0; for (let x = 0; x < cw; x++) { fila += gris[y * cw + x]; integ[(y + 1) * (cw + 1) + x + 1] = integ[y * (cw + 1) + x + 1] + fila; } }
     for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
       const x0 = Math.max(0, x - r), x1 = Math.min(cw, x + r + 1), y0 = Math.max(0, y - r), y1 = Math.min(ch, y + r + 1);
       const area = (x1 - x0) * (y1 - y0);
       const prom = (integ[y1 * (cw + 1) + x1] - integ[y0 * (cw + 1) + x1] - integ[y1 * (cw + 1) + x0] + integ[y0 * (cw + 1) + x0]) / area;
-      let v = gris[y * cw + x] < prom * 0.88 ? 0 : 255; if (invertir) v = 255 - v;
+      let v = gris[y * cw + x] < prom * (modo === "manuscrito" ? 0.4 : 0.88) ? 0 : 255; if (invertir && modo !== "manuscrito") v = 255 - v;
       const i = (y * cw + x) * 4; p[i] = p[i + 1] = p[i + 2] = v;
     }
   } else {
@@ -662,7 +691,7 @@ async function leerFoto(file) {
     let paso = 0;
     await probar(0, "mejorada", ++paso);
     if (mejor.e < 3) await probar(0, "binaria", ++paso);
-    if (mejor.e < 3) await probar(0, "tinta", ++paso);
+    if (mejor.e < 3) await probar(0, "manuscrito", ++paso);
     if (mejor.e === 0) {                       // casi nada: quizá la foto está de lado
       await probar(90, "mejorada", ++paso);
       if (mejor.e === 0) await probar(270, "mejorada", ++paso);
@@ -682,8 +711,8 @@ async function leerFoto(file) {
     $("ejemplo").hidden = true;
     aplicar(r);
     const v = valores(), n = [v.banco, v.tel, v.ced].filter(Boolean).length;
-    est.textContent = n === 3 ? "Foto leída. Revisa los datos abajo."
-      : n > 0 ? "Foto leída, pero faltan datos. Revísalos y complétalos abajo."
+    est.textContent = n === 3 ? "Foto leída. Revisa los números abajo: si alguno quedó mal, tócalo y corrígelo antes de copiar."
+      : n > 0 ? "Foto leída, pero faltan datos" + (v.banco ? "" : " (elige el banco en la lista)") + ". Revisa cada número abajo, corrígelo o complétalo tocándolo, y luego copia."
       : "Se leyó la foto pero no se encontraron datos de pago. Mira el texto leído arriba.";
   } catch (e) {
     est.className = "estado error";
@@ -698,137 +727,6 @@ async function leerFoto(file) {
 }
 $("foto").addEventListener("change", () => { const f = $("foto").files[0]; if (f) leerFoto(f); });
 $("captura").addEventListener("change", () => { const f = $("captura").files[0]; if (f) leerFoto(f); });
-
-/* ---- Escanear QR (jsQR, se baja solo al usarlo) ---- */
-const JSQR_URL = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";
-let flujoQR = null, buscandoQR = false;
-// Saca texto legible de lo que traiga el QR: enlace, JSON, base64 o campos EMV (etiqueta+largo+valor)
-function textoDeQR(raw) {
-  const partes = [raw];
-  try { const u = new URL(raw); for (const [k, v] of u.searchParams) partes.push(k + " " + v); partes.push(decodeURIComponent(u.pathname + u.hash)); } catch (e) {}
-  try {
-    const plano = o => typeof o === "object" && o ? Object.entries(o).flatMap(([k, v]) => typeof v === "object" ? plano(v) : [k + " " + v]) : [String(o)];
-    partes.push(...plano(JSON.parse(raw)));
-  } catch (e) {}
-  if (/^[A-Za-z0-9+/=_-]{16,}$/.test(raw.trim())) {
-    try { const d = atob(raw.trim().replace(/-/g, "+").replace(/_/g, "/")); if (/^[\x20-\x7e\n\r\t]+$/.test(d)) partes.push(...textoDeQR(d).split("\n")); } catch (e) {}
-  }
-  if (/^\d{4}/.test(raw)) {
-    const tlv = (s, out) => { let i = 0; while (i + 4 <= s.length) { const tag = s.slice(i, i + 2), n = parseInt(s.slice(i + 2, i + 4), 10); if (isNaN(n) || i + 4 + n > s.length) break; const v = s.slice(i + 4, i + 4 + n); out.push(v); if (+tag >= 26 && +tag <= 51 || tag === "62") tlv(v, out); i += 4 + n; } return out; };
-    partes.push(...tlv(raw, []));
-  }
-  return partes.join("\n");
-}
-function usarQR(raw) {
-  cerrarQR();
-  $("cajaGuardar").hidden = true; $("btnGuardar").hidden = false;
-  const est = $("estadoFoto"); est.className = "estado";
-  // Un QR que es solo un bloque largo de letras al azar (cifrado por el banco) no trae datos legibles
-  // QR dinámico (como el de Bancamiga): "bloque cifrado?merchantId=0172&strong_id=...&time_step=..."
-  const compacto = raw.replace(/\s+/g, "");
-  const dinamico = compacto.match(/^[A-Za-z0-9+/=_-]{20,}\?[\s\S]*?merchantid=(\d{4})/i)
-    || (/[A-Za-z0-9+/]{60,}/.test(compacto) && !/(tel[eé]?f|c[eé]dula|banco|04\d{9})/i.test(raw) ? [null, (compacto.match(/merchantid=(\d{4})/i) || [])[1] || ""] : null);
-  if (dinamico) {
-    const cod = dinamico[1], banco = BANCOS.find(b => b[0] === cod);
-    $("ejemplo").hidden = true; $("entrada").value = "";
-    aplicar({ banco: banco ? cod : "" });
-    est.className = "estado error";
-    est.textContent = "Este QR viene cifrado" + (banco ? " (" + banco[1] + ")" : "") + ": solo lo lee la app del banco. "
-      + "Pídele a la persona la imagen que comparte " + (banco ? banco[1] : "su banco") + " (con los datos escritos debajo del QR), guárdala y elígela con \"Elegir captura\". "
-      + (banco ? "El banco ya quedó puesto." : "");
-    setTimeout(() => $("salida").scrollIntoView({ behavior: "smooth", block: "center" }), 50);
-    return "cifrado";
-  }
-  const limpio = raw.replace(/\s/g, "");
-  let legible = true;
-  if (limpio.length >= 40 && /^[A-Za-z0-9+/=_?-]+$/.test(limpio)) {
-    try { legible = /^[\x20-\x7e\r\n\t\u00c0-\u00ff]+$/.test(atob(limpio.replace(/[?]/g, "").replace(/-/g, "+").replace(/_/g, "/"))); } catch (e) { legible = false; }
-  }
-  const texto = legible ? textoDeQR(raw) : "", r = parsear(texto);
-  if (!/monto|total|amount|\bbs\b|bs\.|bol[ií]var/i.test(texto)) r.monto = "";
-  if (!/ref/i.test(texto)) r.ref = "";
-  r.fecha = /fecha|date/i.test(texto) ? r.fecha : "";
-  $("ejemplo").hidden = true; $("entrada").value = raw; aplicar(r);
-  if (!legible) {
-    $("entrada").value = "";
-    est.className = "estado error";
-    est.textContent = "Este QR viene cifrado por el banco: solo la app del banco puede leerlo. Escanéalo desde tu app del banco, o escribe los datos a mano abajo y guárdalo como contacto.";
-    setTimeout(() => $("salida").scrollIntoView({ behavior: "smooth", block: "center" }), 50);
-    return "cifrado";
-  }
-  const n = [r.banco, r.tel, r.ced].filter(Boolean).length;
-  if (n === 3) { est.textContent = "QR leído. Toca \"Guardar contacto\" abajo para guardarlo (por ejemplo \"Negocio X\")."; abrirGuardar(); }
-  else if (n > 0) { est.textContent = "QR leído, pero faltan datos. Complétalos abajo y guárdalo."; }
-  else { est.className = "estado error"; est.textContent = "Este QR no trae los datos a la vista (algunos bancos los guardan cifrados). Arriba quedó lo que dice el QR. Si el negocio tiene los datos escritos, tómales una foto."; }
-  setTimeout(() => $("salida").scrollIntoView({ behavior: "smooth", block: "center" }), 50);
-}
-// En fotos prueba varios tamaños: un QR grande y denso a veces solo se lee achicado
-function leerQRde(fuente, w, h, rapido) {
-  if (!rapido) {
-    for (const lado of [1200, 800, 1600, 600]) { const r = leerQRde1(fuente, w, h, lado, false); if (r) return r; }
-    return null;
-  }
-  return leerQRde1(fuente, w, h, 640, true);
-}
-function leerQRde1(fuente, w, h, lado, rapido) {
-  const c = leerQRde.c || (leerQRde.c = document.createElement("canvas"));
-  const k = Math.min(1, lado / Math.max(w, h)); c.width = Math.round(w * k); c.height = Math.round(h * k);
-  const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(fuente, 0, 0, c.width, c.height);
-  const d = g.getImageData(0, 0, c.width, c.height);
-  const res = jsQR(d.data, c.width, c.height, { inversionAttempts: rapido ? "dontInvert" : "attemptBoth" });
-  return res && res.data ? res.data : null;
-}
-async function abrirQR() {
-  const est = $("estadoFoto"); est.className = "estado";
-  try { if (!window.jsQR) { est.textContent = "Bajando el lector de QR…"; await cargarScript(JSQR_URL); } }
-  catch (e) { est.className = "estado error"; est.textContent = "No se pudo bajar el lector de QR. Conéctate a internet y prueba otra vez."; return; }
-  est.textContent = "";
-  $("visorQR").hidden = false; $("estadoQR").textContent = "Apunta la cámara al código QR";
-  try {
-    flujoQR = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
-    const v = $("videoQR"); v.muted = true; v.setAttribute("playsinline", ""); v.srcObject = flujoQR; await v.play();
-    buscandoQR = true;
-    const inicio = Date.now(); let ultimo = 0;
-    const paso = (ahora) => {
-      if (!buscandoQR) return;
-      if (ahora - ultimo > 180 && v.readyState >= 2 && v.videoWidth) {   // unas 5 veces por segundo
-        ultimo = ahora;
-        const raw = leerQRde(v, v.videoWidth, v.videoHeight, true);
-        if (raw) { usarQR(raw); return; }
-        if (Date.now() - inicio > 12000) $("estadoQR").textContent = "Aún no lo detecto. Acércate, que el QR llene el cuadro, o elige una foto del QR.";
-      }
-      requestAnimationFrame(paso);
-    };
-    requestAnimationFrame(paso);
-  } catch (e) {
-    $("estadoQR").textContent = "No se pudo abrir la cámara. Dale permiso a Safari o elige una foto del QR.";
-  }
-}
-function cerrarQR() {
-  buscandoQR = false;
-  if (flujoQR) { flujoQR.getTracks().forEach(t => t.stop()); flujoQR = null; }
-  $("videoQR").srcObject = null; $("visorQR").hidden = true;
-}
-$("btnQR").addEventListener("click", abrirQR);
-$("btnCerrarQR").addEventListener("click", cerrarQR);
-$("fotoQR").addEventListener("change", async () => {
-  const f = $("fotoQR").files[0]; $("fotoQR").value = ""; if (!f) return;
-  try {
-    const img = await cargarImagen(f);
-    const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
-    const raw = leerQRde(img, W, H);
-    if (!raw) { $("estadoQR").textContent = "No encontré un QR en esa foto. Prueba con otra más de cerca."; return; }
-    if (usarQR(raw) === "cifrado") {
-      // El QR no se puede abrir, pero la imagen puede traer los datos escritos (como la de Bancamiga): se leen
-      const bancoQR = sel.value;
-      await leerFoto(f);
-      if (!sel.value && bancoQR) { sel.value = bancoQR; refrescar(); }
-      const v = valores();
-      if (v.tel && v.ced) { $("estadoFoto").className = "estado"; $("estadoFoto").textContent = "El QR viene cifrado, pero leí los datos escritos en la imagen. Revísalos y guárdalo como contacto."; abrirGuardar(); }
-      else { $("estadoFoto").className = "estado error"; $("estadoFoto").textContent = "Este QR viene cifrado por el banco y la imagen no trae los datos escritos. Escanéalo con la app del banco, o pide teléfono y cédula y escríbelos abajo."; }
-    }
-  } catch (e) { $("estadoQR").textContent = "No se pudo abrir esa foto."; }
-});
 
 $("btnConvertir").addEventListener("click", convertir);
 $("entrada").addEventListener("paste", () => setTimeout(convertir, 0));
