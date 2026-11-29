@@ -278,7 +278,7 @@ details ul { padding-left: 18px; margin: 8px 0 0; }
       <li>En comprobantes ya hechos, también la referencia y la fecha.</li>
     </ul>
     <p>Nada sale de tu teléfono: ni el texto ni las fotos. Pegar texto funciona sin internet.</p>
-    <p>Versión 29-nov · 9</p>
+    <p>Versión 29-nov · 10</p>
   </details>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -725,15 +725,17 @@ function usarQR(raw) {
   const est = $("estadoFoto"); est.className = "estado";
   // Un QR que es solo un bloque largo de letras al azar (cifrado por el banco) no trae datos legibles
   // QR dinámico (como el de Bancamiga): "bloque cifrado?merchantId=0172&strong_id=...&time_step=..."
-  const dinamico = raw.match(/^[A-Za-z0-9+/=_-]{20,}\?(.*merchantId=(\d{4}).*)$/);
+  const compacto = raw.replace(/\s+/g, "");
+  const dinamico = compacto.match(/^[A-Za-z0-9+/=_-]{20,}\?[\s\S]*?merchantid=(\d{4})/i)
+    || (/[A-Za-z0-9+/]{60,}/.test(compacto) && !/(tel[eé]?f|c[eé]dula|banco|04\d{9})/i.test(raw) ? [null, (compacto.match(/merchantid=(\d{4})/i) || [])[1] || ""] : null);
   if (dinamico) {
-    const cod = dinamico[2], banco = BANCOS.find(b => b[0] === cod);
-    $("ejemplo").hidden = true; $("entrada").value = raw;
+    const cod = dinamico[1], banco = BANCOS.find(b => b[0] === cod);
+    $("ejemplo").hidden = true; $("entrada").value = "";
     aplicar({ banco: banco ? cod : "" });
     est.className = "estado error";
-    est.textContent = "Este QR" + (banco ? " de " + banco[1] : "") + " trae los datos cifrados, así que solo lo lee la app del banco. "
-      + (banco ? "Lo único legible es el banco del negocio (" + banco[1] + "), ya quedó puesto. " : "")
-      + "Si el QR vino en una imagen con los datos escritos debajo, elígela con \"Elegir captura\" y se leen. Si no, pide teléfono y cédula, escríbelos abajo y guárdalo como contacto.";
+    est.textContent = "Este QR viene cifrado" + (banco ? " (" + banco[1] + ")" : "") + ": solo lo lee la app del banco. "
+      + "Pídele a la persona la imagen que comparte " + (banco ? banco[1] : "su banco") + " (con los datos escritos debajo del QR), guárdala y elígela con \"Elegir captura\". "
+      + (banco ? "El banco ya quedó puesto." : "");
     setTimeout(() => $("salida").scrollIntoView({ behavior: "smooth", block: "center" }), 50);
     return "cifrado";
   }
@@ -748,6 +750,7 @@ function usarQR(raw) {
   r.fecha = /fecha|date/i.test(texto) ? r.fecha : "";
   $("ejemplo").hidden = true; $("entrada").value = raw; aplicar(r);
   if (!legible) {
+    $("entrada").value = "";
     est.className = "estado error";
     est.textContent = "Este QR viene cifrado por el banco: solo la app del banco puede leerlo. Escanéalo desde tu app del banco, o escribe los datos a mano abajo y guárdalo como contacto.";
     setTimeout(() => $("salida").scrollIntoView({ behavior: "smooth", block: "center" }), 50);
