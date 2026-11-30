@@ -243,7 +243,7 @@ details ul { padding-left: 18px; margin: 8px 0 0; }
     <div class="label">Listo para un pago nuevo</div>
     <pre class="out" id="salida"></pre>
     <button class="primary big" id="btnCopiarPagar" type="button">Copiar para pagar</button>
-    <button id="btnCopiarTodo" type="button">Copiar todo (con monto, referencia y fecha)</button>
+    <button id="btnCopiarTodo" type="button">Copiar todo (con referencia y fecha)</button>
     <button id="btnGuardar" type="button">Guardar contacto</button>
     <div class="guardar" id="cajaGuardar" hidden>
       <label class="label" for="nombreContacto">Nombre del contacto</label>
@@ -272,7 +272,7 @@ details ul { padding-left: 18px; margin: 8px 0 0; }
       <li>En comprobantes ya hechos, también la referencia y la fecha.</li>
     </ul>
     <p>Nada sale de tu teléfono: ni el texto ni las fotos. Pegar texto funciona sin internet.</p>
-    <p>Versión 29-nov · 13</p>
+    <p>Versión 30-nov · 14</p>
   </details>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -515,7 +515,7 @@ function textoPagar() {
   const v = valores();
   return ["Banco: " + (v.banco ? nombreBanco(v.banco) : "—"),
           "Teléfono: " + (v.tel || "—"),
-          "Cédula: " + (v.ced || "—")].join("\n");
+          "Cédula: " + (v.ced || "—")].concat(v.monto ? ["Monto: Bs " + v.monto] : []).join("\n");
 }
 function textoFinal() {
   const v = valores(), l = [];
@@ -835,7 +835,7 @@ document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click"
   const k = b.dataset.copy, v = valores();
   copiar(v[k], "Copiado");
 }));
-$("btnCopiarPagar").addEventListener("click", () => copiar(textoPagar(), "Copiado: banco, teléfono y cédula"));
+$("btnCopiarPagar").addEventListener("click", () => copiar(textoPagar(), valores().monto ? "Copiado: banco, teléfono, cédula y monto" : "Copiado: banco, teléfono y cédula"));
 $("btnCopiarTodo").addEventListener("click", () => copiar(textoFinal(), "Copiado todo"));
 
 /* ---- Contactos guardados (solo en este teléfono) ---- */
