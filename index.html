@@ -182,8 +182,13 @@ details ul { padding-left: 18px; margin: 8px 0 0; }
           Elegir captura
           <input type="file" id="captura" accept="image/*">
         </label>
+        <button class="medio" id="btnPegarImagen" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg>
+          Pegar imagen copiada
+        </button>
       </div>
     </div>
+    <p class="tip"><b>Sin guardar en la galería:</b> en WhatsApp deja el dedo apretado sobre la imagen, toca Copiar, vuelve aquí y toca "Pegar imagen copiada" (si sale el globito "Pegar", tócalo). La imagen no se guarda en ningún lado.</p>
     <p class="tip">"Elegir captura" abre tu galería: ahí escoges la captura del comprobante (es lo que mejor se lee). También sirve un papel escrito a mano. Todo se lee dentro de tu teléfono. La primera vez necesita internet para bajar el lector.</p>
     <p class="estado" id="estadoFoto" role="status" aria-live="polite"></p>
     <div class="o">o pega el texto</div>
@@ -272,7 +277,7 @@ details ul { padding-left: 18px; margin: 8px 0 0; }
       <li>En comprobantes ya hechos, también la referencia y la fecha.</li>
     </ul>
     <p>Nada sale de tu teléfono: ni el texto ni las fotos. Pegar texto funciona sin internet.</p>
-    <p>Versión 30-nov · 14</p>
+    <p>Versión 4-dic · 15</p>
   </details>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -429,9 +434,22 @@ function parsear(texto) {
   } else {
     // nombres más largos primero para que "banco de venezuela" gane a "venezuela"
     const alias = BANCOS.flatMap(([c,,as]) => as.map(a => [c,a])).sort((a,b) => b[1].length - a[1].length);
+    const hallados = [], ocupado = [];
     for (const [c,a] of alias) {
       const esc = a.replace(/[.*+?^${}()|[\]\\%]/g, "\\$&");
-      if (new RegExp("(^|[^a-z0-9])" + esc + "($|[^a-z0-9])").test(plano)) { r.banco = c; break; }
+      const mm = new RegExp("(^|[^a-z0-9])" + esc + "($|[^a-z0-9])").exec(plano);
+      if (!mm) continue;
+      const ini = mm.index + mm[1].length, fin = ini + a.length;
+      if (ocupado.some(([x, y]) => ini < y && fin > x)) continue;   // "venezuela" dentro de "banco de venezuela"
+      ocupado.push([ini, fin]); hallados.push({ c, ini });
+    }
+    if (hallados.length) {
+      r.banco = hallados[0].c;
+      // Si salen dos bancos (por ejemplo el logo de arriba y el del beneficiario), gana el que va después de "Banco:"
+      const etq = /(^|[^a-z])banco\s*(destino|beneficiario|receptor)?\s*:/g;
+      let pos = -1, e; while ((e = etq.exec(plano))) pos = e.index;
+      const trasEtiqueta = hallados.filter(h => h.ini > pos).sort((a, b) => a.ini - b.ini)[0];
+      if (pos >= 0 && trasEtiqueta) r.banco = trasEtiqueta.c;
     }
     if (!r.banco) r.banco = bancoParecido(plano);
   }
@@ -826,8 +844,37 @@ async function leerFoto(file) {
 $("foto").addEventListener("change", () => { const f = $("foto").files[0]; if (f) leerFoto(f); });
 $("captura").addEventListener("change", () => { const f = $("captura").files[0]; if (f) leerFoto(f); });
 
+// Imagen copiada (por ejemplo desde WhatsApp): se lee en memoria, no se guarda en ningún lado
+function imagenDelPortapapeles(dt) {
+  for (const it of (dt && dt.items) || []) if (it.kind === "file" && /^image\//.test(it.type)) return it.getAsFile();
+  for (const f of (dt && dt.files) || []) if (/^image\//.test(f.type)) return f;
+  return null;
+}
+document.addEventListener("paste", e => {
+  const img = imagenDelPortapapeles(e.clipboardData);
+  if (img) { e.preventDefault(); leerFoto(img); }
+});
+$("btnPegarImagen").addEventListener("click", async () => {
+  const est = $("estadoFoto");
+  est.className = "estado";
+  const sinImagen = "No hay ninguna imagen copiada. En WhatsApp deja el dedo apretado sobre la imagen, toca Copiar y vuelve a tocar este botón.";
+  if (!navigator.clipboard || !navigator.clipboard.read) {
+    est.textContent = "Este navegador no deja pegar imágenes con el botón. Deja el dedo apretado en el cuadro de texto de abajo y toca Pegar.";
+    return;
+  }
+  try {
+    for (const item of await navigator.clipboard.read()) {
+      const tipo = item.types.find(t => /^image\//.test(t));
+      if (tipo) { leerFoto(await item.getType(tipo)); return; }
+    }
+    est.textContent = sinImagen;
+  } catch (e) {
+    est.textContent = sinImagen;
+  }
+});
+
 $("btnConvertir").addEventListener("click", convertir);
-$("entrada").addEventListener("paste", () => setTimeout(convertir, 0));
+$("entrada").addEventListener("paste", e => { if (!imagenDelPortapapeles(e.clipboardData)) setTimeout(convertir, 0); });
 $("btnLimpiar").addEventListener("click", () => { $("entrada").value = ""; aplicar({}); $("estadoFoto").textContent = ""; $("entrada").focus(); });
 ["tel","ced","monto","ref","fecha"].forEach(id => $(id).addEventListener("input", refrescar));
 sel.addEventListener("change", refrescar);
