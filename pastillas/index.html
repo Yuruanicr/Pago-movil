@@ -1,780 +1,747 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mis Pastillas</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mis Pastillas">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f6f1fb">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#13307a">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#f6f1fb; --card:#ffffff; --ink:#2b2340; --muted:#7a7290; --line:#e8e1f2;
-  --pri:#7c4dff; --pri2:#efe7ff; --ok:#1fa37a; --ok2:#e3f6ef; --warn:#e8932c; --warn2:#fff2e0;
-  --bad:#d9475b; --bad2:#fde8eb; --rad:18px;
-  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;font-size:16px}
-body{padding-top:var(--safe-t);padding-bottom:calc(76px + var(--safe-b));min-height:100vh}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-input,select,textarea{font:inherit;color:var(--ink)}
-header{padding:16px 18px 6px}
-header h1{margin:0;font-size:26px;letter-spacing:-.3px}
-header p{margin:2px 0 0;color:var(--muted);font-size:14px}
-main{padding:6px 14px 20px}
-.card{background:var(--card);border-radius:var(--rad);padding:14px;margin:10px 0;box-shadow:0 1px 2px rgba(43,35,64,.06)}
-.row{display:flex;align-items:center;gap:12px}
-.grow{flex:1;min-width:0}
-.muted{color:var(--muted)}
-.small{font-size:13px}
-.title{font-weight:650;font-size:17px;overflow-wrap:anywhere}
-.sec{margin:18px 4px 4px;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
-.pill{width:42px;height:42px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;position:relative}
-.pill.capsula{border-radius:21px;width:46px;height:26px;margin:8px 0}
-.pill.ovalada{border-radius:50%;width:46px;height:30px;margin:6px 0}
-.pill.liquido{border-radius:10px 10px 14px 14px;width:34px;height:42px;margin:0 4px}
-.pill::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
-.time{font-weight:700;font-size:20px;min-width:64px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 14px;border-radius:14px;font-weight:650;font-size:15px;background:var(--pri2);color:var(--pri)}
-.btn.pri{background:var(--pri);color:#fff}
-.btn.ok{background:var(--ok);color:#fff}
-.btn.ghost{background:#f2eff7;color:var(--ink)}
-.btn.bad{background:var(--bad2);color:var(--bad)}
-.btn.full{width:100%}
-.btns{display:flex;gap:8px;margin-top:12px}
-.btns .btn{flex:1}
-.tag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:650;background:#f2eff7;color:var(--muted)}
-.tag.ok{background:var(--ok2);color:var(--ok)}
-.tag.warn{background:var(--warn2);color:var(--warn)}
-.tag.bad{background:var(--bad2);color:var(--bad)}
-.tag.pri{background:var(--pri2);color:var(--pri)}
-.done{opacity:.62}
-.daynav{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:14px;padding:6px;margin-top:6px}
-.daynav button{width:40px;height:36px;border-radius:10px;font-size:20px;color:var(--pri)}
-.daynav b{font-size:15px}
-.banner{border-radius:14px;padding:12px 14px;margin:10px 0;font-size:14px}
-.banner.warn{background:var(--warn2);color:#8a5410}
-.banner.info{background:var(--pri2);color:#4a2ea8}
-.progress{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:8px}
-.progress i{display:block;height:100%;background:var(--ok);border-radius:9px}
-nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + var(--safe-b));z-index:20}
-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:11px;color:var(--muted);font-weight:600}
-nav button span{font-size:22px;line-height:1}
-nav button.on{color:var(--pri)}
-.fab{position:fixed;right:18px;bottom:calc(88px + var(--safe-b));width:58px;height:58px;border-radius:50%;background:var(--pri);color:#fff;font-size:32px;box-shadow:0 6px 18px rgba(124,77,255,.4);z-index:15}
-.empty{text-align:center;padding:36px 20px;color:var(--muted)}
-.empty .big{font-size:52px}
-/* modal */
-.modal{position:fixed;inset:0;background:rgba(30,20,50,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .15s}
-.sheet{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + var(--safe-b));animation:up .2s}
-.sheet h2{margin:0 0 4px;font-size:21px}
-@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
-@keyframes fade{from{opacity:0}to{opacity:1}}
-label.f{display:block;margin:14px 0 6px;font-size:13px;font-weight:700;color:var(--muted)}
-.in{width:100%;padding:12px 13px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:16px;-webkit-appearance:none;appearance:none}
-.in:focus{outline:2px solid var(--pri2);border-color:var(--pri)}
-.chips{display:flex;flex-wrap:wrap;gap:7px}
-.chip{padding:8px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:14px;font-weight:600}
-.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+:root{--bg:#f3f5fb;--card:#fff;--ink:#14204a;--soft:#5b6690;--navy:#13307a;--hi:#13307a;--or:#e8661c;--ok:#1f9d55;--late:#d62f2f;--line:#dfe4f2;
+  --sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Nunito,-apple-system,system-ui,sans-serif;padding-bottom:var(--sb)}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;font-size:16px;border-radius:12px;border:2px solid var(--line);padding:10px;background:var(--bg);color:var(--ink);min-height:46px;width:100%;-webkit-appearance:none;appearance:none}
+input[type=checkbox]{-webkit-appearance:auto;appearance:auto;width:24px;min-height:24px;accent-color:var(--or)}
+input[type=date],input[type=time]{display:block;max-width:100%}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+
+/* Encabezado */
+header{background:var(--navy);color:#fff;padding:calc(18px + var(--st)) 16px 0}
+.top{max-width:640px;margin:auto;display:flex;gap:14px;align-items:center}
+.logo{width:64px;height:64px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:34px;flex:none;border:4px solid #fff;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+h1{margin:0;font-size:32px;line-height:1.05;font-weight:900}
+.sub{opacity:.85;font-size:15px;margin-top:4px}
+.who{max-width:640px;margin:14px auto 0;display:flex;gap:8px;align-items:center;font-size:15px}
+.who button{border:0;border-radius:12px;min-height:44px;padding:8px 14px;font-weight:800;background:#fff;color:var(--navy)}
+.who button.on{background:var(--or);color:#fff}
+.tabs{max-width:640px;margin:14px auto 0;display:flex;gap:6px}
+.tabs button{flex:1;border:0;border-radius:14px 14px 0 0;padding:12px 6px;font-weight:800;background:rgba(255,255,255,.15);color:#fff;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+
+/* Contenido */
+main{max-width:640px;margin:auto;padding:14px 12px 40px}
+.banner{border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:15px;font-weight:700;background:#fff4e8;color:#8a3c0a}
+.banner.blue{background:#e8eeff;color:#1d3a8f}
+.prog{display:flex;justify-content:space-between;align-items:baseline;margin:4px 4px 8px;font-weight:800}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:0 4px 16px}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .4s}
+.daynav{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:14px;padding:4px;margin-bottom:12px}
+.daynav button{border:0;background:none;width:48px;height:44px;font-size:24px;font-weight:900;color:var(--navy)}
+.daynav b{font-size:16px}
+.daynav a{color:var(--or);font-size:14px}
+.part{font-size:14px;font-weight:900;color:var(--soft);margin:20px 6px 8px}
+.dose{background:var(--card);border-radius:18px;padding:14px 12px;margin-bottom:10px;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;border:3px solid transparent}
+.dose .h{font-weight:900;font-size:20px;line-height:1.1;color:var(--hi)}
+.dose .h small{display:block;font-size:13px;font-weight:700;color:var(--soft)}
+.dose .n{font-weight:900;font-size:21px;line-height:1.2;display:flex;align-items:center;gap:8px}
+.dose .d{font-weight:800;font-size:18px}
+.x{font-size:14px;color:var(--soft)}
+.tag{display:inline-block;font-size:13px;font-weight:800;border-radius:8px;padding:1px 8px;margin:4px 4px 0 0}
+.tmp{background:#fdeadc;color:#a3420b}
+.pc{background:#fff1c2;color:#7a5b00}
+.gr{background:#e6e9f4;color:var(--soft)}
+.go{border:0;border-radius:14px;min-width:96px;min-height:54px;font-weight:900;font-size:16px;background:var(--navy);color:#fff;padding:8px 10px}
+.dose.now{border-color:var(--or);box-shadow:0 6px 20px rgba(232,102,28,.25)}
+.dose.now .go{background:var(--or)}
+.dose.late{border-color:var(--late)}
+.dose.late .go{background:var(--late)}
+.dose.done{opacity:.72}
+.dose.done .go{background:var(--ok)}
+.dose.skip{opacity:.6}
+.dose.skip .go{background:var(--soft)}
+.st{font-size:13px;font-weight:800;margin-top:4px}
+.now .st{color:var(--or)}.late .st{color:var(--late)}.done .st{color:var(--ok)}.skip .st{color:var(--soft)}
+@keyframes blink{50%{box-shadow:0 0 0 6px rgba(232,102,28,.45)}}.dose.ring{animation:blink 1s 10}
+.pill{display:inline-block;width:22px;height:22px;border-radius:50%;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15),0 0 0 1px rgba(0,0,0,.08)}
+.pill.capsula{width:30px;height:16px;border-radius:9px}
+.pill.ovalada{width:28px;height:18px}
+.pill.liquido{width:18px;height:24px;border-radius:5px 5px 8px 8px}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:18px;display:flex;justify-content:space-between;gap:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.row b{font-weight:800}
+.miss{color:var(--late);font-weight:800}
+.note{font-size:13px;color:var(--soft);font-style:italic}
+.sm{border:0;border-radius:10px;min-height:44px;padding:6px 12px;font-weight:800;background:var(--line);color:var(--ink)}
+.add{width:100%;border:0;border-radius:14px;min-height:52px;font-weight:900;background:var(--or);color:#fff;margin-top:8px}
+.add.navy{background:var(--navy)}
+.ok2{color:var(--ok)}.tarde{color:var(--late)}
+.step{display:flex;gap:10px;margin:8px 0;font-size:15px;line-height:1.4}
+.step b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--or);color:#fff;display:grid;place-items:center;font-size:14px}
+.empty{text-align:center;padding:30px 16px}
+.empty .big{font-size:56px}
+
+/* Ventanas */
+dialog{border:0;border-radius:22px;padding:20px;width:min(94vw,440px);max-height:88vh;overflow:auto;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(10,20,50,.55)}
+dialog h2{margin:0 0 6px;font-size:24px;line-height:1.1}
+dialog p{margin:6px 0}
+dialog label{display:block;font-size:14px;font-weight:800;margin:12px 0 4px}
+.btns{display:flex;gap:10px;margin-top:16px}
+.btns button{flex:1;min-height:52px;border-radius:14px;border:0;font-weight:900}
+.b1{background:var(--ok);color:#fff}.b2{background:var(--line);color:var(--ink)}.b3{background:var(--late);color:#fff}.b4{background:var(--or);color:#fff}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.horas{display:grid;gap:8px}
+.chk{display:flex!important;gap:10px;align-items:center;font-weight:800;margin-top:14px!important;font-size:15px!important}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{border:2px solid var(--line);background:var(--card);border-radius:99px;min-height:40px;padding:4px 14px;font-weight:800;font-size:15px}
+.chips button[aria-pressed=true]{border-color:var(--navy);background:var(--navy);color:#fff}
 .colors{display:flex;flex-wrap:wrap;gap:9px}
-.colors button{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
-.colors button.on{box-shadow:0 0 0 3px var(--pri)}
-.timeRow{display:flex;gap:8px;margin-bottom:8px}
-.timeRow .in{flex:1}
-.check{display:flex;align-items:center;gap:10px;padding:10px 0;font-size:15px}
-.check input{width:22px;height:22px;accent-color:var(--pri)}
-.hint{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.35}
-.two{display:flex;gap:10px}.two>div{flex:1;min-width:0}
-input[type=date].in,input[type=time].in{min-width:0;max-width:100%;display:block;min-height:46px}
-/* alarm */
-.alarm{position:fixed;inset:0;z-index:80;background:linear-gradient(160deg,#7c4dff,#b06cff);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 24px;text-align:center;animation:fade .2s}
-.alarm .ring{font-size:64px;animation:shake 1s infinite}
-.alarm h2{font-size:30px;margin:14px 0 6px}
-.alarm p{font-size:18px;margin:4px 0;opacity:.95}
-.alarm .btn{background:#fff;color:var(--pri);padding:15px 18px;font-size:17px}
-.alarm .btn.ghost{background:rgba(255,255,255,.18);color:#fff}
+.colors button{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);padding:0}
+.colors button[aria-pressed=true]{box-shadow:0 0 0 3px var(--or)}
+.hint{font-size:13px;color:var(--soft);margin-top:6px;line-height:1.35}
+
+/* Alarma de pantalla completa */
+.alarm{position:fixed;inset:0;z-index:99;background:var(--navy);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 24px;text-align:center}
+.alarm .ring{font-size:70px;animation:shake 1s infinite}
+.alarm h2{font-size:30px;margin:14px 0 6px;font-weight:900}
+.alarm .nm{font-size:28px;font-weight:900;color:#ffb27d}
+.alarm p{font-size:18px;margin:4px 0}
+.alarm .bts{display:flex;flex-direction:column;gap:10px;width:100%;max-width:330px;margin-top:26px}
+.alarm button{border:0;border-radius:16px;min-height:58px;font-weight:900;font-size:18px}
 @keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(14deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(8deg)}}
-.hist{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
-.dot{width:14px;height:14px;border-radius:50%;background:var(--line)}
-.dot.t{background:var(--ok)}.dot.s{background:var(--bad)}.dot.p{background:var(--warn)}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + var(--safe-b));background:#2b2340;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;z-index:90;max-width:88%;text-align:center}
-.step{display:flex;gap:10px;margin:8px 0;font-size:14px;line-height:1.4}
-.step b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + var(--sb));background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;font-size:15px;z-index:100;max-width:90%;text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+
 <header>
-  <h1 id="hTitle">Hoy</h1>
-  <p id="hSub"></p>
+  <div class="top">
+    <div class="logo" aria-hidden="true">💊</div>
+    <div><h1>Mis Pastillas</h1><div class="sub" id="hoyTxt"></div></div>
+  </div>
+  <div class="who">
+    <b id="hola" style="font-size:17px;margin-right:auto"></b>
+    <button id="sonido" aria-pressed="false">🔕 Sonido</button>
+  </div>
+  <div class="tabs" role="tablist">
+    <button id="t-hoy" role="tab" aria-selected="true">Hoy</button>
+    <button id="t-hist" role="tab" aria-selected="false">Historial</button>
+    <button id="t-aj" role="tab" aria-selected="false">Ajustes</button>
+  </div>
 </header>
-<main id="main"></main>
-<button class="fab" id="fab" aria-label="Agregar pastilla">+</button>
-<nav>
-  <button data-tab="hoy" class="on"><span>📅</span>Hoy</button>
-  <button data-tab="pastillas"><span>💊</span>Pastillas</button>
-  <button data-tab="historial"><span>📊</span>Historial</button>
-  <button data-tab="ajustes"><span>⚙️</span>Ajustes</button>
-</nav>
-<div id="layer"></div>
+
+<main>
+  <div id="avisos"></div>
+  <section id="v-hoy">
+    <div class="daynav"><button id="prevD" aria-label="Día anterior">‹</button><b id="diaTxt">Hoy</b><button id="nextD" aria-label="Día siguiente">›</button></div>
+    <div class="prog"><span id="cuenta"></span><span id="pct"></span></div>
+    <div class="bar"><i id="barra" style="width:0"></i></div>
+    <div id="lista"></div>
+  </section>
+  <section id="v-hist" hidden><div id="hist"></div></section>
+  <section id="v-aj" hidden>
+    <div class="card" id="instalar" hidden>
+      <h3>📲 Ponla en tu pantalla de inicio</h3>
+      <div class="step"><b>1</b><span>Abre este link en <b>Safari</b>.</span></div>
+      <div class="step"><b>2</b><span>Toca <b>Compartir</b> (cuadrito con flecha ↑).</span></div>
+      <div class="step"><b>3</b><span>Elige <b>“Agregar a pantalla de inicio”</b>.</span></div>
+    </div>
+    <div class="card">
+      <h3>Mis pastillas</h3>
+      <div id="ajMeds"></div>
+      <button class="add" id="addMed">+ Agregar pastilla</button>
+    </div>
+    <div class="card">
+      <h3>⏰ Alarmas del teléfono</h3>
+      <p class="x" style="margin-top:0">Pone las alarmas en el <b>Calendario del iPhone</b>. Suenan <b>30 minutos antes</b> (para llevarla si sales) y <b>a la hora exacta</b>, con el nombre de la pastilla, aunque la app esté cerrada. Los días de descanso no suenan.</p>
+      <button class="add navy" id="cal">Poner alarmas en el Calendario</button>
+      <p class="hint">Cuando se abra, toca <b>“Agregar todo”</b>. Si cambias una pastilla, borra los eventos viejos “💊 …” del Calendario y vuelve a tocar el botón.<br>🔔 El teléfono no debe estar en silencio.</p>
+    </div>
+    <div class="card">
+      <h3>🔔 Pito dentro de la app</h3>
+      <p class="x" style="margin-top:0">Con la app abierta y el <b>Sonido</b> activado arriba, pita, se ilumina la pastilla y dice su nombre en voz alta.</p>
+      <button class="add navy" id="probar">Probar alarma</button>
+    </div>
+    <div class="card">
+      <h3>Tu nombre</h3>
+      <input id="nombre" maxlength="30" placeholder="Para saludarte">
+    </div>
+    <div class="card">
+      <h3>💾 Respaldo</h3>
+      <p class="x" style="margin-top:0">Guarda una copia por si cambias de teléfono.</p>
+      <div class="btns" style="margin-top:8px"><button class="b2" id="exp">Guardar copia</button><button class="b2" id="imp">Cargar copia</button></div>
+      <input type="file" id="impFile" accept=".json,application/json" hidden>
+    </div>
+    <div class="card">
+      <h3>🩺 Lista para el médico</h3>
+      <button class="add navy" id="medico" style="margin-top:0">Ver lista</button>
+    </div>
+  </section>
+</main>
+
+<!-- Marcar toma -->
+<dialog id="dlg">
+  <h2 id="dT"></h2>
+  <p id="dD" style="font-weight:800"></p>
+  <p id="dI" class="x"></p>
+  <div id="dForm">
+    <label for="dHora">¿A qué hora te la tomaste?</label>
+    <input id="dHora" type="time">
+    <label for="nota">Nota (opcional)</label>
+    <textarea id="nota" rows="2" placeholder="Ej.: me la tomé sin comida"></textarea>
+  </div>
+  <p id="dW" style="font-weight:800"></p>
+  <div class="btns" id="dB"></div>
+  <div class="btns" id="dB2" style="margin-top:8px"></div>
+</dialog>
+
+<!-- Agregar / editar pastilla -->
+<dialog id="medDlg">
+  <h2 id="mT">Agregar pastilla</h2>
+  <label for="fNom">Nombre</label><input id="fNom" maxlength="40" placeholder="Ej.: Anticonceptiva, Vitamina D">
+  <label for="fDosis">Dosis</label><input id="fDosis" maxlength="40" placeholder="Ej.: 1 pastilla, 500 mg">
+  <label for="fObs">Cómo se toma (opcional)</label><input id="fObs" maxlength="60" placeholder="Ej.: con comida, en ayunas">
+  <label>Color</label><div class="colors" id="fColor"></div>
+  <label>Forma</label><div class="chips" id="fForma"></div>
+  <label for="fTipo">¿Cuándo se toma?</label>
+  <select id="fTipo">
+    <option value="diario">Todos los días</option>
+    <option value="semana">Algunos días de la semana</option>
+    <option value="dias">Por un número de días</option>
+    <option value="ciclo">Ciclo con descanso (anticonceptivas)</option>
+    <option value="necesario">Solo si hace falta (sin hora)</option>
+  </select>
+  <div id="xSemana" hidden><label>¿Qué días?</label><div class="chips" id="fDiasSem"></div></div>
+  <div id="xDias" hidden><label for="fNumDias">Número de días</label><input id="fNumDias" type="number" inputmode="numeric" min="1" max="365" placeholder="Ej.: 5"><p class="hint">Se termina sola. Ej.: antibiótico por 5 días.</p></div>
+  <div id="xCiclo" hidden>
+    <div class="two">
+      <div><label for="fOn">Días tomando</label><input id="fOn" type="number" inputmode="numeric" min="1" value="21"></div>
+      <div><label for="fOff">Días de descanso</label><input id="fOff" type="number" inputmode="numeric" min="0" value="7"></div>
+    </div>
+    <p class="hint">Normalmente 21 + 7 (o lo que diga la caja). En los días de descanso no aparece ni suena nada y el ciclo se repite solo. <b>“Empieza”</b> es el día 1 de la caja.</p>
+  </div>
+  <div id="xHoras"><label>Horas</label><div class="horas" id="fHoras"></div><button class="sm" id="fMasHora" type="button" style="margin-top:8px">+ Otra hora</button></div>
+  <div class="two">
+    <div><label for="fIni">Empieza</label><input id="fIni" type="date"></div>
+    <div id="xFin"><label for="fFin">Termina (opcional)</label><input id="fFin" type="date"></div>
+  </div>
+  <div id="xAvisos">
+    <label class="chk"><input id="fAntes" type="checkbox" checked> Avisar 30 min antes</label>
+    <label class="chk"><input id="fSeg" type="checkbox" checked> Repetir si no la marco</label>
+  </div>
+  <label for="fStock">Pastillas en la caja (opcional)</label>
+  <div class="two"><input id="fStock" type="number" inputmode="numeric" min="0" placeholder="Ej.: 28"><input id="fAviso" type="number" inputmode="numeric" min="0" placeholder="Avisar con 5"></div>
+  <label class="chk" id="xPausa"><input id="fPausa" type="checkbox"> Pausar esta pastilla</label>
+  <p id="fErr" style="color:var(--late);font-weight:800" hidden></p>
+  <div class="btns" id="mB"></div>
+</dialog>
+
+<!-- Lista para el médico -->
+<dialog id="medicoDlg">
+  <h2>Lista para el médico</h2>
+  <pre id="medicoTxt" style="white-space:pre-wrap;font-family:inherit;font-size:15px;background:var(--bg);padding:12px;border-radius:12px"></pre>
+  <div class="btns"><button class="b2" id="mdX">Cerrar</button><button class="b4" id="mdS">Compartir</button></div>
+</dialog>
+
+<div id="alarma"></div>
 
 <script>
-/* =========================================================
-   MIS PASTILLAS — app de recordatorio de pastillas
-   Todo se guarda en el teléfono (localStorage).
-   ========================================================= */
-const KEY = 'mispastillas_v1';
-const COLORS = ['#ffffff','#f4d35e','#ff8fab','#ff6b6b','#7c4dff','#4dabf7','#38d9a9','#94d82d','#ff922b','#a1887f','#495057'];
-const SHAPES = [['redonda','Redonda'],['capsula','Cápsula'],['ovalada','Ovalada'],['liquido','Líquido/sobre']];
-const DIAS = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
-const DIAS_LARGO = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
-const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-const TIPOS = {
-  diario:'Todos los días',
-  semana:'Días de la semana',
-  dias:'Por un número de días',
-  ciclo:'Ciclo con descanso',
-  necesario:'Solo si hace falta'
-};
-const INSTR = ['Con comida','En ayunas','Antes de dormir','Con mucha agua'];
+{
+/* ================================================
+   MIS PASTILLAS — se guarda todo en el teléfono
+   ================================================ */
+const LS = "mispastillas_v1";
+const COLORES = ["#ffffff","#f4d35e","#ff8fab","#ff6b6b","#7c4dff","#4dabf7","#38d9a9","#94d82d","#ff922b","#a1887f","#495057"];
+const FORMAS = [["redonda","Redonda"],["capsula","Cápsula"],["ovalada","Ovalada"],["liquido","Líquido"]];
+const DIAS = ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+const MES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const ATRASO_MIN = 60, TOLERANCIA = 15;
 
-let S = load();
-let tab = 'hoy';
-let viewDate = todayStr();
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2,"0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseYmd = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const addDias = (s, n) => { const d = parseYmd(s); d.setDate(d.getDate()+n); return ymd(d); };
+const diasEntre = (a, b) => Math.round((parseYmd(b) - parseYmd(a)) / 864e5);
+const fCorta = s => { const d = parseYmd(s); return `${d.getDate()} ${MES[d.getMonth()]}`; };
+const h12s = hr => { const [hh,mm] = hr.split(":").map(Number); return `${((hh+11)%12)+1}:${pad(mm)} ${hh<12?"am":"pm"}`; };
+const ahoraHM = () => { const n = new Date(); return pad(n.getHours())+":"+pad(n.getMinutes()); };
+const enMin = hr => { const [h,m] = hr.split(":").map(Number); return h*60+m; };
+const momento = (fecha, hr) => { const d = parseYmd(fecha); const [h,m] = hr.split(":").map(Number); d.setHours(h,m,0,0); return d; };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const estadoTxt = r => r == null ? "" : r <= TOLERANCIA ? (r < -30 ? `${-r} min antes` : "a tiempo") : r < 60 ? `${r} min tarde` : `${Math.floor(r/60)} h ${r%60} min tarde`;
+const estadoCls = r => r != null && r > TOLERANCIA ? "tarde" : "ok2";
+const pillaHtml = m => `<span class="pill ${esc(m.forma||"redonda")}" style="background:${esc(m.color||"#fff")}"></span>`;
+function toast(t){ const e = document.createElement("div"); e.className = "toast"; e.textContent = t; document.body.append(e); setTimeout(() => e.remove(), 2600); }
 
-/* ---------- datos ---------- */
-function load(){
-  try{
-    const d = JSON.parse(localStorage.getItem(KEY));
-    if(d && d.meds) return Object.assign({meds:[],log:{},fired:{},nombre:''}, d);
-  }catch(e){}
-  return {meds:[],log:{},fired:{},nombre:''};
+/* ---------- Datos ---------- */
+let S;
+function cargar(){
+  let d = null; try { d = JSON.parse(localStorage.getItem(LS) || "null"); } catch {}
+  S = Object.assign({meds:[], log:{}, fired:{}, nombre:""}, d || {});
 }
-function save(){
-  try{ localStorage.setItem(KEY, JSON.stringify(S)); }
-  catch(e){ toast('No se pudo guardar. Revisa el espacio del teléfono.'); }
-}
-function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function guardar(){ try { localStorage.setItem(LS, JSON.stringify(S)); } catch { toast("No se pudo guardar. Revisa el espacio del teléfono."); } }
+cargar();
+const medPorId = id => S.meds.find(m => m.id === id);
 
-/* ---------- fechas ---------- */
-function pad(n){ return String(n).padStart(2,'0'); }
-function dStr(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
-function todayStr(){ return dStr(new Date()); }
-function parseD(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
-function addDays(s,n){ const d=parseD(s); d.setDate(d.getDate()+n); return dStr(d); }
-function diffDays(a,b){ return Math.round((parseD(b)-parseD(a))/86400000); }
-function nice(s){
-  const t=todayStr();
-  if(s===t) return 'Hoy';
-  if(s===addDays(t,-1)) return 'Ayer';
-  if(s===addDays(t,1)) return 'Mañana';
-  const d=parseD(s); return DIAS_LARGO[d.getDay()]+' '+d.getDate()+' '+MESES[d.getMonth()];
-}
-function longDate(s){ const d=parseD(s); return DIAS_LARGO[d.getDay()]+' '+d.getDate()+' de '+MESES[d.getMonth()]; }
-function hm(t){ // "14:30" -> "2:30 pm"
-  let [h,m]=t.split(':').map(Number); const ap=h>=12?'pm':'am'; h=h%12||12; return h+':'+pad(m)+' '+ap;
-}
-function atTime(dateStr,t){ const d=parseD(dateStr); const [h,m]=t.split(':').map(Number); d.setHours(h,m,0,0); return d; }
-
-/* ---------- calendario de cada pastilla ---------- */
-function endDate(m){
-  if(m.tipo==='dias') return addDays(m.inicio, Math.max(1,+m.numDias||1)-1);
-  return m.fin || null;
-}
-// devuelve {toma:true/false, info:'texto'}
-function estadoDia(m, ds){
-  if(m.pausada) return {toma:false};
-  if(ds < m.inicio) return {toma:false};
-  const fin = endDate(m);
-  if(fin && ds > fin) return {toma:false, terminado:true};
-  const n = diffDays(m.inicio, ds);
-  switch(m.tipo){
-    case 'diario': return {toma:true};
-    case 'semana': return {toma:(m.dias||[]).includes(parseD(ds).getDay())};
-    case 'dias':   return {toma:true, info:'Día '+(n+1)+' de '+m.numDias};
-    case 'ciclo': {
-      const on=Math.max(1,+m.cicloOn||21), off=Math.max(0,+m.cicloOff||7), len=on+off;
-      const pos=n%len;
-      if(pos<on) return {toma:true, info:'Día '+(pos+1)+' de '+on};
-      return {toma:false, descanso:true, info:'Descanso: día '+(pos-on+1)+' de '+off+' · vuelve '+nice(addDays(ds,len-pos)).toLowerCase()};
-    }
-    default: return {toma:false};
+/* ---------- Cuándo toca cada pastilla ---------- */
+function finDe(m){ return m.tipo === "dias" ? addDias(m.inicio, Math.max(1, +m.numDias || 1) - 1) : (m.fin || ""); }
+function estadoDia(m, f){
+  if (m.pausada || m.tipo === "necesario") return {toma:false};
+  if (f < m.inicio) return {toma:false};
+  const fin = finDe(m); if (fin && f > fin) return {toma:false};
+  const n = diasEntre(m.inicio, f);
+  if (m.tipo === "semana") return {toma:(m.dias||[]).includes(parseYmd(f).getDay())};
+  if (m.tipo === "dias") return {toma:true, info:`Día ${n+1} de ${m.numDias}` + (f === fin ? " · ¡último día!" : "")};
+  if (m.tipo === "ciclo"){
+    const on = Math.max(1, +m.cicloOn || 21), off = Math.max(0, +m.cicloOff || 0), pos = n % (on + off);
+    if (pos < on) return {toma:true, info:`Día ${pos+1} de ${on}`};
+    return {toma:false, descanso:true, info:`Descanso: día ${pos-on+1} de ${off} · vuelve el ${fCorta(addDias(f, on+off-pos))}`};
   }
+  return {toma:true, info: fin ? `Hasta el ${fCorta(fin)}` : ""};
 }
-function dosisDelDia(ds){
-  const out=[];
-  S.meds.forEach(m=>{
-    if(m.tipo==='necesario') return;
-    const e=estadoDia(m,ds);
-    if(!e.toma) return;
-    (m.horas||[]).forEach(h=>{
-      const k=m.id+'|'+ds+'|'+h;
-      out.push({k, m, h, ds, info:e.info, log:S.log[k]});
-    });
-  });
-  return out.sort((a,b)=>a.h.localeCompare(b.h));
-}
-function descansosDelDia(ds){
-  return S.meds.map(m=>({m,e:estadoDia(m,ds)})).filter(x=>x.e.descanso);
+function dosisDelDia(f){
+  const out = [];
+  for (const m of S.meds){
+    const e = estadoDia(m, f); if (!e.toma) continue;
+    for (const hr of (m.horas || [])) out.push({m, hr, f, min: enMin(hr), key: `${m.id}|${f}|${hr}`, info: e.info});
+  }
+  return out.sort((a,b) => a.min - b.min || a.m.nombre.localeCompare(b.m.nombre));
 }
 
-/* ---------- utilidades UI ---------- */
-const $ = s=>document.querySelector(s);
-function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function pillIcon(m){
-  const c=m.color||'#ffffff'; const border = (c==='#ffffff')?'border:1px solid #ddd;':'';
-  return `<div class="pill ${m.forma||'redonda'}" style="background:${c};${border}"></div>`;
+/* ---------- Pantalla Hoy ---------- */
+let dia = ymd(new Date()), sonando = null;
+function nombreDia(f){
+  const h = ymd(new Date());
+  if (f === h) return "Hoy"; if (f === addDias(h,-1)) return "Ayer"; if (f === addDias(h,1)) return "Mañana";
+  return parseYmd(f).toLocaleDateString("es-VE",{weekday:"long", day:"numeric", month:"short"});
 }
-function toast(t){
-  const el=document.createElement('div'); el.className='toast'; el.textContent=t;
-  document.body.appendChild(el); setTimeout(()=>el.remove(),2600);
-}
-function openSheet(html){
-  const l=$('#layer');
-  l.innerHTML=`<div class="modal" id="modal"><div class="sheet">${html}</div></div>`;
-  $('#modal').addEventListener('click',e=>{ if(e.target.id==='modal') closeSheet(); });
-}
-function closeSheet(){ $('#layer').innerHTML=''; }
-
-/* ---------- render ---------- */
 function render(){
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
-  $('#fab').style.display = (tab==='hoy'||tab==='pastillas')?'':'none';
-  if(tab==='hoy') renderHoy();
-  if(tab==='pastillas') renderPastillas();
-  if(tab==='historial') renderHistorial();
-  if(tab==='ajustes') renderAjustes();
-  window.scrollTo(0,0);
-}
+  const now = new Date(), hoy = ymd(now);
+  $("hoyTxt").textContent = now.toLocaleDateString("es-VE",{weekday:"long", day:"numeric", month:"long"});
+  $("hola").textContent = S.nombre ? `Hola, ${S.nombre} 👋` : "";
+  $("diaTxt").innerHTML = esc(nombreDia(dia)) + (dia !== hoy ? ` · <a href="#" id="irHoy">ir a hoy</a>` : "");
+  const ih = $("irHoy"); if (ih) ih.onclick = e => { e.preventDefault(); dia = hoy; render(); };
 
-function renderHoy(){
-  const t=todayStr();
-  const saludo = S.nombre ? ('Hola, '+esc(S.nombre)+' 👋') : longDate(t);
-  $('#hTitle').textContent = 'Mis pastillas';
-  $('#hSub').innerHTML = saludo;
-  let h='';
-  h+=`<div class="daynav"><button id="prevD">‹</button><b>${nice(viewDate)}${viewDate!==t?' · <a href="#" id="goHoy" style="color:var(--pri)">ir a hoy</a>':''}</b><button id="nextD">›</button></div>`;
+  // avisos
+  let av = "";
+  for (const m of S.meds) if (!m.pausada && m.stock !== "" && m.stock != null && +m.stock <= +(m.stockAviso ?? 5))
+    av += `<div class="banner">📦 Quedan <b>${esc(m.stock)}</b> de <b>${esc(m.nombre)}</b>. Toca comprar más.</div>`;
+  if (S.meds.length && !ctx) av += `<div class="banner blue">🔔 Toca <b>Sonido</b> arriba para que la app pite cuando toque una pastilla.</div>`;
+  $("avisos").innerHTML = av;
 
-  // avisos de caja baja
-  S.meds.filter(m=>m.stock!==''&&m.stock!=null&&+m.stock<=+(m.stockAviso||5)&&!m.pausada).forEach(m=>{
-    h+=`<div class="banner warn">📦 Quedan <b>${m.stock}</b> de <b>${esc(m.nombre)}</b>. Toca comprar más.</div>`;
-  });
-
-  if(!S.meds.length){
-    h+=`<div class="empty"><div class="big">💊</div><p><b>Aún no hay pastillas</b></p><p>Toca el botón <b>+</b> para agregar la primera.</p></div>`;
-    $('#main').innerHTML=h; bindHoy(); return;
-  }
-
-  const list=dosisDelDia(viewDate);
-  const tomadas=list.filter(x=>x.log&&x.log.s==='t').length;
-  if(list.length){
-    const pct=Math.round(tomadas/list.length*100);
-    h+=`<div class="card"><div class="row"><div class="grow"><div class="title">${tomadas} de ${list.length} tomadas</div><div class="small muted">${pct===100?'¡Todo listo por hoy! 🎉':'Sigue así'}</div></div><div class="title">${pct}%</div></div><div class="progress"><i style="width:${pct}%"></i></div></div>`;
-  }
-
-  const now=new Date();
-  list.forEach(x=>{
-    const when=atTime(x.ds,x.h);
-    let estado='', cls='';
-    if(x.log&&x.log.s==='t'){ estado=`<span class="tag ok">✓ Tomada ${x.log.at?('· '+hm(x.log.at)):''}</span>`; cls='done'; }
-    else if(x.log&&x.log.s==='o'){ estado='<span class="tag bad">Omitida</span>'; cls='done'; }
-    else if(now-when>30*60000){ estado='<span class="tag warn">Atrasada</span>'; }
-    else if(when-now<=30*60000 && when-now>0){ estado='<span class="tag pri">En menos de 30 min</span>'; }
-    const pend=!x.log;
-    h+=`<div class="card ${cls}">
-      <div class="row">
-        <div class="time">${hm(x.h).replace(' ','<br><span class="small muted">')+'</span>'}</div>
-        ${pillIcon(x.m)}
-        <div class="grow">
-          <div class="title">${esc(x.m.nombre)}</div>
-          <div class="small muted">${esc(x.m.dosis||'')}${x.m.instr?(' · '+esc(x.m.instr)):''}</div>
-          <div style="margin-top:5px">${estado} ${x.info?`<span class="tag">${esc(x.info)}</span>`:''}</div>
-        </div>
+  const nowMin = dia === hoy ? now.getHours()*60 + now.getMinutes() : (dia < hoy ? 99999 : -99999);
+  const lista = dosisDelDia(dia);
+  let hechas = 0, html = "", parte = "", siguiente = null;
+  for (const d of lista) if (!S.log[d.key] && !siguiente && nowMin < d.min + ATRASO_MIN) siguiente = d.key;
+  for (const d of lista){
+    const p = d.min < 720 ? "MAÑANA" : d.min < 1080 ? "TARDE" : "NOCHE";
+    if (p !== parte){ html += `<div class="part">${p}</div>`; parte = p; }
+    const t = S.log[d.key];
+    let cls = "", st = "", btn = "Marcar";
+    if (t && t.s === "t"){ hechas++; cls = "done"; btn = "✓ Hecho"; st = `Tomada a las ${esc(h12s(t.at))}${t.ret != null ? ` · <span class="${estadoCls(t.ret)}">${esc(estadoTxt(t.ret))}</span>` : ""}`; }
+    else if (t && t.s === "o"){ cls = "skip"; btn = "Saltada"; st = "No me la tomé"; }
+    else if (nowMin >= d.min + ATRASO_MIN){ cls = "late"; st = "Atrasada — no se ha marcado"; }
+    else if (d.key === siguiente && nowMin >= d.min - 30){ cls = "now"; st = "Toca ahora"; }
+    else if (d.key === siguiente){ st = "Siguiente"; }
+    if (cls === "now" && sonando === d.key) cls += " ring";
+    html += `<div class="dose ${cls}">
+      <div class="h">${h12s(d.hr).replace(/ (am|pm)/,"<small>$1</small>")}</div>
+      <div>
+        <div class="n">${pillaHtml(d.m)}<span>${esc(d.m.nombre)}</span></div>
+        <div class="d">${esc(d.m.dosis || "")}</div>
+        ${d.m.obs ? `<div class="x">${esc(d.m.obs)}</div>` : ""}
+        ${d.info ? `<span class="tag tmp">${esc(d.info)}</span>` : ""}
+        ${st ? `<div class="st">${st}</div>` : ""}
+        ${t && t.nota ? `<div class="note">“${esc(t.nota)}”</div>` : ""}
       </div>
-      ${pend?`<div class="btns"><button class="btn ok" data-take="${x.k}">✓ Tomada</button><button class="btn ghost" data-skip="${x.k}">Omitir</button></div>`
-           :`<div class="btns"><button class="btn ghost" data-undo="${x.k}">Deshacer</button></div>`}
+      <button class="go" data-k="${esc(d.key)}">${btn}</button>
     </div>`;
-  });
-
-  if(!list.length){
-    h+=`<div class="empty"><div class="big">🌿</div><p><b>Nada que tomar ${viewDate===t?'hoy':'este día'}</b></p></div>`;
   }
-
-  const desc=descansosDelDia(viewDate);
-  if(desc.length){
-    h+=`<div class="sec">Días de descanso</div>`;
-    desc.forEach(({m,e})=>{ h+=`<div class="card"><div class="row">${pillIcon(m)}<div class="grow"><div class="title">${esc(m.nombre)}</div><div class="small muted">${esc(e.info)}</div></div><span class="tag">No se toma</span></div></div>`; });
+  // días de descanso
+  const desc = S.meds.map(m => ({m, e: estadoDia(m, dia)})).filter(x => x.e.descanso);
+  if (desc.length){
+    html += `<div class="part">DESCANSO</div>`;
+    for (const {m,e} of desc) html += `<div class="dose skip"><div class="h">—</div><div><div class="n">${pillaHtml(m)}<span>${esc(m.nombre)}</span></div><span class="tag gr">${esc(e.info)}</span></div><span class="tag gr">No se toma</span></div>`;
   }
-
-  const nec=S.meds.filter(m=>m.tipo==='necesario'&&!m.pausada);
-  if(nec.length){
-    h+=`<div class="sec">Solo si hace falta</div>`;
-    nec.forEach(m=>{
-      const hoyTomas=Object.keys(S.log).filter(k=>k.startsWith(m.id+'|'+viewDate+'|')).length;
-      h+=`<div class="card"><div class="row">${pillIcon(m)}<div class="grow"><div class="title">${esc(m.nombre)}</div><div class="small muted">${esc(m.dosis||'')} · ${hoyTomas} toma(s) este día</div></div><button class="btn" data-prn="${m.id}">Anotar</button></div></div>`;
-    });
+  // solo si hace falta
+  const nec = S.meds.filter(m => m.tipo === "necesario" && !m.pausada);
+  if (nec.length){
+    html += `<div class="part">SOLO SI HACE FALTA</div>`;
+    for (const m of nec){
+      const tomas = Object.entries(S.log).filter(([k]) => k.startsWith(m.id + "|" + dia + "|")).map(([,v]) => h12s(v.at));
+      html += `<div class="dose"><div class="h">—</div><div><div class="n">${pillaHtml(m)}<span>${esc(m.nombre)}</span></div><div class="d">${esc(m.dosis||"")}</div>${tomas.length ? `<div class="st" style="color:var(--ok)">Tomada: ${esc(tomas.join(", "))}</div>` : ""}</div><button class="go" data-prn="${esc(m.id)}">Anotar</button></div>`;
+    }
   }
-  $('#main').innerHTML=h;
-  bindHoy();
+  if (!S.meds.length) html = `<div class="empty"><div class="big">💊</div><p><b>Aún no hay pastillas</b></p><p class="x">Toca el botón para agregar la primera.</p><button class="add" id="primera">+ Agregar pastilla</button></div>`;
+  else if (!lista.length && !desc.length && !nec.length) html = `<div class="empty"><div class="big">🌿</div><p><b>Nada que tomar este día</b></p></div>`;
+  $("lista").innerHTML = html;
+  const pr = $("primera"); if (pr) pr.onclick = () => abrirMed();
+  $("cuenta").textContent = lista.length ? `${hechas} de ${lista.length} tomadas` : "";
+  $("pct").textContent = lista.length ? Math.round(hechas*100/lista.length) + "%" : "";
+  $("barra").style.width = (lista.length ? hechas*100/lista.length : 0) + "%";
+  renderHist(); renderAjustes();
 }
-function bindHoy(){
-  const p=$('#prevD'), n=$('#nextD'), g=$('#goHoy');
-  if(p) p.onclick=()=>{viewDate=addDays(viewDate,-1);renderHoy();};
-  if(n) n.onclick=()=>{viewDate=addDays(viewDate,1);renderHoy();};
-  if(g) g.onclick=e=>{e.preventDefault();viewDate=todayStr();renderHoy();};
-  document.querySelectorAll('[data-take]').forEach(b=>b.onclick=()=>tomar(b.dataset.take));
-  document.querySelectorAll('[data-skip]').forEach(b=>b.onclick=()=>{ S.log[b.dataset.skip]={s:'o'}; save(); renderHoy(); });
-  document.querySelectorAll('[data-undo]').forEach(b=>b.onclick=()=>deshacer(b.dataset.undo));
-  document.querySelectorAll('[data-prn]').forEach(b=>b.onclick=()=>anotarPRN(b.dataset.prn));
-}
+$("prevD").onclick = () => { dia = addDias(dia,-1); render(); };
+$("nextD").onclick = () => { dia = addDias(dia,1); render(); };
 
-/* ---------- marcar tomas ---------- */
-function medById(id){ return S.meds.find(m=>m.id===id); }
-function tomar(k, horaReal){
-  const [id,ds,h]=k.split('|'); const m=medById(id);
-  const sched=atTime(ds,h); const now=new Date();
-  if(!horaReal && (ds!==todayStr() || Math.abs(now-sched)>20*60000)){
-    const def = ds===todayStr() ? pad(now.getHours())+':'+pad(now.getMinutes()) : h;
-    openSheet(`<h2>¿A qué hora la tomaste?</h2>
-      <p class="muted small">${esc(m.nombre)} · le tocaba a las ${hm(h)} (${nice(ds).toLowerCase()})</p>
-      <label class="f">Hora real</label><input type="time" class="in" id="realT" value="${def}">
-      <div class="btns"><button class="btn ghost" id="aSuHora">A su hora (${hm(h)})</button><button class="btn pri" id="okT">Guardar</button></div>`);
-    $('#aSuHora').onclick=()=>{closeSheet();tomar(k,h);};
-    $('#okT').onclick=()=>{ const v=$('#realT').value||def; closeSheet(); tomar(k,v); };
-    return;
+/* ---------- Historial ---------- */
+function renderHist(){
+  const hoy = new Date(), fh = ymd(hoy), nowMin = hoy.getHours()*60 + hoy.getMinutes();
+  let html = "", tot = 0, ok = 0;
+  for (let i = 0; i < 14; i++){
+    const f = addDias(fh, -i); let rows = "", dadas = 0, total = 0;
+    for (const d of dosisDelDia(f)){
+      const t = S.log[d.key]; total++;
+      const vencida = i > 0 || nowMin >= d.min + ATRASO_MIN;
+      if (t && t.s === "t") dadas++;
+      if (t || vencida){ tot++; if (t && t.s === "t") ok++; }
+      if (!t && !vencida) continue;
+      rows += `<div class="row" style="align-items:flex-start"><span><b>${esc(d.m.nombre)}</b><div class="x">Tocaba: ${esc(h12s(d.hr))}</div></span>${
+        t && t.s === "t" ? `<span style="text-align:right"><b>Tomada: ${esc(h12s(t.at))}</b>${t.ret != null ? `<div class="${estadoCls(t.ret)}" style="font-size:13px;font-weight:800">${esc(estadoTxt(t.ret))}</div>` : ""}${t.nota ? `<div class="note">“${esc(t.nota)}”</div>` : ""}</span>`
+        : t ? `<span class="x" style="font-weight:800">Saltada</span>` : `<span class="miss">No marcada</span>`}</div>`;
+    }
+    for (const [k,v] of Object.entries(S.log)){
+      const [id, ff] = k.split("|"); if (ff !== f) continue; const m = medPorId(id);
+      if (m && m.tipo === "necesario") rows += `<div class="row"><span><b>${esc(m.nombre)}</b><div class="x">Si hace falta</div></span><b>${esc(h12s(v.at))}</b></div>`;
+    }
+    if (!rows && !total) continue;
+    html += `<div class="card"><h3><span>${esc(nombreDia(f))}</span><span>${dadas}/${total}</span></h3>${rows || '<div class="row"><span>Aún no hay tomas pasadas.</span></div>'}</div>`;
   }
-  S.log[k]={s:'t', at:horaReal||(pad(now.getHours())+':'+pad(now.getMinutes()))};
-  if(m && m.stock!=='' && m.stock!=null){ m.stock=Math.max(0,(+m.stock)-(+m.porToma||1)); }
-  save(); closeAlarm(k); renderHoy(); toast('¡Anotada! ✓');
-}
-function deshacer(k){
-  const [id]=k.split('|'); const m=medById(id); const l=S.log[k];
-  if(l&&l.s==='t'&&m&&m.stock!==''&&m.stock!=null){ m.stock=(+m.stock)+(+m.porToma||1); }
-  delete S.log[k]; save(); renderHoy();
-}
-function anotarPRN(id){
-  const m=medById(id); const now=new Date(); const t=pad(now.getHours())+':'+pad(now.getMinutes());
-  openSheet(`<h2>Anotar ${esc(m.nombre)}</h2><label class="f">¿A qué hora?</label><input type="time" class="in" id="prnT" value="${t}">
-    <div class="btns"><button class="btn ghost" id="cx">Cancelar</button><button class="btn pri" id="okP">Guardar</button></div>`);
-  $('#cx').onclick=closeSheet;
-  $('#okP').onclick=()=>{
-    const v=$('#prnT').value||t; const k=id+'|'+viewDate+'|'+v+'|'+uid();
-    S.log[k]={s:'t',at:v,prn:true};
-    if(m.stock!==''&&m.stock!=null) m.stock=Math.max(0,(+m.stock)-(+m.porToma||1));
-    save(); closeSheet(); renderHoy(); toast('Anotada ✓');
-  };
+  const pct = tot ? Math.round(ok*100/tot) : 0;
+  $("hist").innerHTML = `<div class="card"><h3><span>Cumplimiento (14 días)</span><span>${tot ? pct + "%" : "—"}</span></h3><div class="bar" style="margin:0"><i style="width:${pct}%"></i></div></div>` + (html || `<div class="empty"><div class="big">📊</div><p class="x">Aquí verás las tomas de cada día.</p></div>`);
 }
 
-/* ---------- lista de pastillas ---------- */
-function resumenHorario(m){
-  let t='';
-  if(m.tipo==='diario') t='Todos los días';
-  if(m.tipo==='semana') t=(m.dias||[]).slice().sort().map(d=>DIAS[d]).join(', ')||'Sin días elegidos';
-  if(m.tipo==='dias') t='Por '+m.numDias+' días (hasta '+nice(endDate(m)).toLowerCase()+')';
-  if(m.tipo==='ciclo') t=m.cicloOn+' días tomando + '+m.cicloOff+' de descanso';
-  if(m.tipo==='necesario') return 'Solo si hace falta';
-  return t+' · '+(m.horas||[]).map(hm).join(', ');
-}
-function renderPastillas(){
-  $('#hTitle').textContent='Mis pastillas'; $('#hSub').textContent=S.meds.length+' en la lista';
-  let h='';
-  if(!S.meds.length) h=`<div class="empty"><div class="big">💊</div><p>Toca <b>+</b> para agregar una pastilla.</p></div>`;
-  const t=todayStr();
-  S.meds.forEach(m=>{
-    const fin=endDate(m); const terminado = fin && t>fin;
-    h+=`<div class="card ${m.pausada||terminado?'done':''}" data-edit="${m.id}">
-      <div class="row">${pillIcon(m)}
-        <div class="grow"><div class="title">${esc(m.nombre)}</div>
-          <div class="small muted">${esc(m.dosis||'')}</div>
-          <div class="small" style="margin-top:4px">${esc(resumenHorario(m))}</div>
-          <div style="margin-top:6px">
-            ${m.pausada?'<span class="tag warn">En pausa</span>':''}
-            ${terminado?'<span class="tag">Tratamiento terminado</span>':''}
-            ${m.stock!==''&&m.stock!=null?`<span class="tag ${+m.stock<=+(m.stockAviso||5)?'warn':''}">Quedan ${m.stock}</span>`:''}
-          </div>
-        </div><span class="muted" style="font-size:22px">›</span></div></div>`;
-  });
-  $('#main').innerHTML=h;
-  document.querySelectorAll('[data-edit]').forEach(c=>c.onclick=()=>formMed(medById(c.dataset.edit)));
-}
-
-/* ---------- formulario ---------- */
-function formMed(orig){
-  const m = orig ? JSON.parse(JSON.stringify(orig)) : {
-    id:uid(), nombre:'', dosis:'', instr:'', color:'#ffffff', forma:'redonda',
-    horas:['08:00'], tipo:'diario', dias:[1,2,3,4,5], numDias:5, cicloOn:21, cicloOff:7,
-    inicio:todayStr(), fin:'', stock:'', stockAviso:5, porToma:1, antes:true, segundo:true, pausada:false
-  };
-  const draw=()=>{
-    openSheet(`
-      <h2>${orig?'Editar pastilla':'Nueva pastilla'}</h2>
-      <label class="f">Nombre *</label><input class="in" id="fNombre" value="${esc(m.nombre)}" placeholder="Ej. Anticonceptiva, Vitamina D">
-      <label class="f">Dosis</label><input class="in" id="fDosis" value="${esc(m.dosis)}" placeholder="Ej. 1 pastilla, 500 mg">
-      <label class="f">Instrucciones</label>
-      <div class="chips" id="fInstrChips">${INSTR.map(i=>`<button class="chip ${m.instr===i?'on':''}" data-i="${i}">${i}</button>`).join('')}</div>
-      <input class="in" id="fInstr" style="margin-top:8px" value="${esc(m.instr)}" placeholder="U otra instrucción">
-      <label class="f">Color</label>
-      <div class="colors">${COLORS.map(c=>`<button data-c="${c}" class="${m.color===c?'on':''}" style="background:${c}"></button>`).join('')}</div>
-      <label class="f">Forma</label>
-      <div class="chips">${SHAPES.map(([v,l])=>`<button class="chip ${m.forma===v?'on':''}" data-f="${v}">${l}</button>`).join('')}</div>
-
-      <label class="f">¿Cómo se toma?</label>
-      <select class="in" id="fTipo">${Object.entries(TIPOS).map(([v,l])=>`<option value="${v}" ${m.tipo===v?'selected':''}>${l}</option>`).join('')}</select>
-      <div id="tipoExtra"></div>
-
-      ${m.tipo!=='necesario'?`
-      <label class="f">Horas</label>
-      <div id="horas">${m.horas.map((t,i)=>`<div class="timeRow"><input type="time" class="in" data-h="${i}" value="${t}">${m.horas.length>1?`<button class="btn bad" data-delh="${i}">✕</button>`:''}</div>`).join('')}</div>
-      <button class="btn ghost full" id="addH">+ Otra hora</button>`:''}
-
-      <div class="two">
-        <div><label class="f">Empieza</label><input type="date" class="in" id="fIni" value="${m.inicio}"></div>
-        ${(m.tipo==='diario'||m.tipo==='semana'||m.tipo==='ciclo')?`<div><label class="f">Termina (opcional)</label><input type="date" class="in" id="fFin" value="${m.fin||''}"></div>`:''}
-      </div>
-
-      ${m.tipo!=='necesario'?`
-      <label class="f">Avisos</label>
-      <label class="check"><input type="checkbox" id="fAntes" ${m.antes?'checked':''}> Avisar 30 minutos antes (para llevarla si sale)</label>
-      <label class="check"><input type="checkbox" id="fSeg" ${m.segundo?'checked':''}> Segundo aviso si no la marco en 30 min</label>`:''}
-
-      <label class="f">Pastillas en la caja (opcional)</label>
-      <div class="two">
-        <div><input type="number" inputmode="numeric" class="in" id="fStock" value="${m.stock}" placeholder="Ej. 28"></div>
-        <div><input type="number" inputmode="numeric" class="in" id="fAviso" value="${m.stockAviso}" placeholder="Avisar con"></div>
-      </div>
-      <div class="hint">Izquierda: cuántas tienes. Derecha: avisar cuando queden esas o menos.</div>
-
-      ${orig?`<label class="check"><input type="checkbox" id="fPausa" ${m.pausada?'checked':''}> Pausar esta pastilla (no avisa ni aparece)</label>`:''}
-
-      <div class="btns"><button class="btn ghost" id="cancel">Cancelar</button><button class="btn pri" id="saveM">Guardar</button></div>
-      ${orig?`<button class="btn bad full" style="margin-top:10px" id="delM">Eliminar pastilla</button>`:''}
-    `);
-    drawTipo();
-    bindForm();
-  };
-  const grab=()=>{
-    const v=id=>{const el=$('#'+id);return el?el.value:undefined;};
-    m.nombre=(v('fNombre')||'').trim(); m.dosis=(v('fDosis')||'').trim(); m.instr=(v('fInstr')||'').trim();
-    m.tipo=v('fTipo')||m.tipo;
-    document.querySelectorAll('[data-h]').forEach(el=>{ m.horas[+el.dataset.h]=el.value||'08:00'; });
-    if($('#fIni')) m.inicio=v('fIni')||todayStr();
-    if($('#fFin')) m.fin=v('fFin')||'';
-    if($('#fNum')) m.numDias=Math.max(1,parseInt(v('fNum'))||1);
-    if($('#fOn')) m.cicloOn=Math.max(1,parseInt(v('fOn'))||21);
-    if($('#fOff')) m.cicloOff=Math.max(0,parseInt(v('fOff'))||0);
-    if($('#fAntes')) m.antes=$('#fAntes').checked;
-    if($('#fSeg')) m.segundo=$('#fSeg').checked;
-    const st=v('fStock'); m.stock = (st===''||st==null)?'':Math.max(0,parseInt(st)||0);
-    m.stockAviso=parseInt(v('fAviso'))||5;
-    if($('#fPausa')) m.pausada=$('#fPausa').checked;
-  };
-  const drawTipo=()=>{
-    let x='';
-    if(m.tipo==='semana') x=`<label class="f">¿Qué días?</label><div class="chips">${DIAS.map((d,i)=>`<button class="chip ${(m.dias||[]).includes(i)?'on':''}" data-d="${i}">${d}</button>`).join('')}</div>`;
-    if(m.tipo==='dias') x=`<label class="f">¿Cuántos días?</label><input type="number" inputmode="numeric" class="in" id="fNum" value="${m.numDias}"><div class="hint">Se termina sola al pasar esos días. Ej. antibiótico por 5 días.</div>`;
-    if(m.tipo==='ciclo') x=`<div class="two"><div><label class="f">Días tomando</label><input type="number" inputmode="numeric" class="in" id="fOn" value="${m.cicloOn}"></div><div><label class="f">Días de descanso</label><input type="number" inputmode="numeric" class="in" id="fOff" value="${m.cicloOff}"></div></div>
-      <div class="hint">Anticonceptivas: normalmente 21 + 7 (o lo que diga su caja). En los días de descanso no aparece ni suena nada, y el ciclo se repite solo. <b>“Empieza”</b> es el día 1 de la caja.</div>`;
-    if(m.tipo==='necesario') x=`<div class="hint">No suena alarma. Aparece en “Hoy” con un botón para anotar cuando la tomes.</div>`;
-    $('#tipoExtra').innerHTML=x;
-    document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{
-      const d=+b.dataset.d; m.dias=m.dias||[];
-      m.dias = m.dias.includes(d)? m.dias.filter(z=>z!==d) : m.dias.concat(d);
-      b.classList.toggle('on');
-    });
-  };
-  const bindForm=()=>{
-    document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ grab(); m.instr=(m.instr===b.dataset.i)?'':b.dataset.i; draw(); });
-    document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ grab(); m.color=b.dataset.c; draw(); });
-    document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ grab(); m.forma=b.dataset.f; draw(); });
-    $('#fTipo').onchange=()=>{ grab(); draw(); };
-    const ah=$('#addH'); if(ah) ah.onclick=()=>{ grab(); m.horas.push('20:00'); draw(); };
-    document.querySelectorAll('[data-delh]').forEach(b=>b.onclick=()=>{ grab(); m.horas.splice(+b.dataset.delh,1); draw(); });
-    $('#cancel').onclick=closeSheet;
-    $('#saveM').onclick=()=>{
-      grab();
-      if(!m.nombre){ toast('Escribe el nombre de la pastilla'); return; }
-      if(m.tipo==='semana'&&!(m.dias||[]).length){ toast('Elige al menos un día'); return; }
-      m.horas=[...new Set(m.horas)].sort();
-      const i=S.meds.findIndex(z=>z.id===m.id);
-      if(i>=0) S.meds[i]=m; else S.meds.push(m);
-      save(); closeSheet(); render();
-      toast(orig?'Cambios guardados':'Pastilla agregada');
-      if(m.tipo!=='necesario') setTimeout(()=>recordarCalendario(),900);
-    };
-    const del=$('#delM');
-    if(del) del.onclick=()=>{
-      if(!confirm('¿Eliminar “'+m.nombre+'”? Se borra de la lista (el historial de tomas se queda).')) return;
-      S.meds=S.meds.filter(z=>z.id!==m.id); save(); closeSheet(); render(); toast('Eliminada');
-    };
-  };
-  draw();
-}
-function recordarCalendario(){
-  openSheet(`<h2>⏰ Actualiza las alarmas</h2>
-    <p class="muted">Para que el teléfono suene aunque la app esté cerrada, pon las alarmas en el Calendario.</p>
-    <div class="btns"><button class="btn ghost" id="luego">Luego</button><button class="btn pri" id="ahora">Poner alarmas</button></div>`);
-  $('#luego').onclick=closeSheet;
-  $('#ahora').onclick=()=>{ closeSheet(); exportarCalendario(); };
-}
-
-/* ---------- historial ---------- */
-function renderHistorial(){
-  $('#hTitle').textContent='Historial'; $('#hSub').textContent='Últimos 30 días';
-  const t=todayStr(); let tot=0, ok=0, h='';
-  let rows='';
-  for(let i=0;i<30;i++){
-    const ds=addDays(t,-i); const list=dosisDelDia(ds);
-    if(!list.length) continue;
-    let dots=''; let dOk=0;
-    list.forEach(x=>{
-      const s = x.log ? (x.log.s==='t'?'t':'s') : (atTime(ds,x.h)<new Date()?'p':'');
-      if(ds!==t || x.log){ tot++; if(s==='t'){ok++;dOk++;} }
-      dots+=`<span class="dot ${s}" title="${x.m.nombre} ${x.h}"></span>`;
-    });
-    rows+=`<div class="card" data-day="${ds}"><div class="row"><div class="grow"><div class="title">${nice(ds)}</div><div class="hist">${dots}</div></div><div class="muted small">${dOk}/${list.length}</div></div></div>`;
+/* ---------- Marcar toma ---------- */
+let actual = null;
+function abrir(key){
+  const [id, f, hr] = key.split("|"); const m = medPorId(id); if (!m) return;
+  actual = {key, m, f, hr};
+  const t = S.log[key];
+  $("dT").textContent = `${m.nombre} · ${h12s(hr)}`;
+  $("dD").textContent = m.dosis || "";
+  $("dI").textContent = m.obs || "";
+  $("dB2").innerHTML = "";
+  if (t){
+    $("dForm").hidden = true;
+    $("dW").textContent = t.s === "t" ? `Ya te la tomaste a las ${h12s(t.at)}.` : "La marcaste como saltada.";
+    $("dB").innerHTML = `<button class="b2" id="cancel">Cerrar</button><button class="b3" id="undo">Desmarcar</button>`;
+  } else {
+    const temprano = momento(f, hr) - Date.now() > 60*60000;
+    $("dForm").hidden = false;
+    $("dHora").value = f === ymd(new Date()) && !temprano ? ahoraHM() : hr;
+    $("nota").value = "";
+    $("dW").textContent = temprano ? "Todavía falta más de una hora. ¿Seguro que ya te la tomaste?" : "";
+    $("dB").innerHTML = `<button class="b2" id="cancel">Cancelar</button><button class="b1" id="ok">Sí, ya me la tomé</button>`;
+    $("dB2").innerHTML = `<button class="b2" id="skip" style="font-size:15px;min-height:46px">No me la voy a tomar</button>`;
   }
-  const pct= tot?Math.round(ok/tot*100):0;
-  h+=`<div class="card"><div class="title">Cumplimiento: ${tot?pct+'%':'—'}</div><div class="progress"><i style="width:${pct}%"></i></div>
-     <div class="small muted" style="margin-top:8px"><span class="dot t" style="display:inline-block;vertical-align:middle"></span> tomada &nbsp; <span class="dot s" style="display:inline-block;vertical-align:middle"></span> omitida &nbsp; <span class="dot p" style="display:inline-block;vertical-align:middle"></span> sin marcar</div></div>`;
-  h+=`<button class="btn full" id="medico" style="margin:6px 0">🩺 Lista para el médico</button>`;
-  h+= rows || `<div class="empty"><div class="big">📊</div><p>Aquí verás los días cumplidos.</p></div>`;
-  $('#main').innerHTML=h;
-  document.querySelectorAll('[data-day]').forEach(c=>c.onclick=()=>{ viewDate=c.dataset.day; tab='hoy'; render(); });
-  $('#medico').onclick=listaMedico;
+  $("dlg").showModal();
 }
-function listaMedico(){
-  const t=todayStr();
-  const activas=S.meds.filter(m=>!m.pausada && !(endDate(m)&&t>endDate(m)));
-  let txt='MIS PASTILLAS — '+longDate(t)+'\n'+(S.nombre?('Paciente: '+S.nombre+'\n'):'')+'\n';
-  activas.forEach(m=>{ txt+='• '+m.nombre+(m.dosis?' ('+m.dosis+')':'')+'\n   '+resumenHorario(m)+(m.instr?'\n   '+m.instr:'')+'\n   Desde: '+m.inicio+(endDate(m)?' hasta '+endDate(m):'')+'\n'; });
-  openSheet(`<h2>Lista para el médico</h2><pre style="white-space:pre-wrap;font-family:inherit;background:#fff;padding:12px;border-radius:12px;font-size:14px">${esc(txt)}</pre>
-    <div class="btns"><button class="btn ghost" id="cx">Cerrar</button><button class="btn pri" id="sh">Compartir</button></div>`);
-  $('#cx').onclick=closeSheet;
-  $('#sh').onclick=async()=>{
-    try{ if(navigator.share){ await navigator.share({title:'Mis pastillas',text:txt}); } else { await navigator.clipboard.writeText(txt); toast('Copiado'); } }catch(e){}
-  };
+function marcar(key, hora, nota){
+  const [id, f, hr] = key.split("|"); const m = medPorId(id);
+  const ret = Math.round((momento(f, hora) - momento(f, hr)) / 60000);
+  S.log[key] = {s:"t", at:hora, ret, nota: (nota||"").slice(0,200)};
+  if (m && m.stock !== "" && m.stock != null) m.stock = Math.max(0, +m.stock - 1);
+  guardar(); cerrarAlarma(); render(); toast("¡Anotada! ✓");
 }
+const clickDlg = e => {
+  const id = e.target.id; if (!id || !actual) return;
+  if (id === "cancel"){ $("dlg").close(); return; }
+  if (id === "ok"){ marcar(actual.key, $("dHora").value || ahoraHM(), $("nota").value.trim()); $("dlg").close(); }
+  if (id === "skip"){ S.log[actual.key] = {s:"o"}; guardar(); cerrarAlarma(); $("dlg").close(); render(); }
+  if (id === "undo"){
+    const t = S.log[actual.key];
+    if (t && t.s === "t" && actual.m.stock !== "" && actual.m.stock != null) actual.m.stock = +actual.m.stock + 1;
+    delete S.log[actual.key]; guardar(); $("dlg").close(); render();
+  }
+};
+$("dB").addEventListener("click", clickDlg); $("dB2").addEventListener("click", clickDlg);
+$("lista").addEventListener("click", e => {
+  const b = e.target.closest(".go"); if (!b) return;
+  if (b.dataset.k) abrir(b.dataset.k);
+  if (b.dataset.prn){
+    const m = medPorId(b.dataset.prn);
+    S.log[`${m.id}|${dia}|${ahoraHM()}|${uid()}`] = {s:"t", at: ahoraHM()};
+    if (m.stock !== "" && m.stock != null) m.stock = Math.max(0, +m.stock - 1);
+    guardar(); render(); toast(`${m.nombre} anotada ✓`);
+  }
+});
 
-/* ---------- ajustes ---------- */
+/* ---------- Ajustes ---------- */
+function resumen(m){
+  if (m.tipo === "necesario") return "Solo si hace falta";
+  let t = {diario:"Todos los días", semana:(m.dias||[]).slice().sort().map(d => DIAS[d]).join(", "), dias:`Por ${m.numDias} días`, ciclo:`${m.cicloOn} días + ${m.cicloOff} de descanso`}[m.tipo] || "";
+  const fin = finDe(m); if (fin) t += ` · ${fin < ymd(new Date()) ? "terminó" : "hasta"} el ${fCorta(fin)}`;
+  return t + " · " + (m.horas||[]).map(h12s).join(", ");
+}
 function renderAjustes(){
-  $('#hTitle').textContent='Ajustes'; $('#hSub').textContent='';
-  const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-  let h='';
-  if(!standalone){
-    h+=`<div class="card"><div class="title">📲 Instalar en la pantalla de inicio</div>
-      <div class="step"><b>1</b><span>Abre este link en <b>Safari</b>.</span></div>
-      <div class="step"><b>2</b><span>Toca el botón <b>Compartir</b> (cuadrito con flecha ↑).</span></div>
-      <div class="step"><b>3</b><span>Elige <b>“Agregar a pantalla de inicio”</b> y toca <b>Agregar</b>.</span></div></div>`;
+  $("instalar").hidden = !!(navigator.standalone || matchMedia("(display-mode: standalone)").matches);
+  if (document.activeElement !== $("nombre")) $("nombre").value = S.nombre || "";
+  $("ajMeds").innerHTML = S.meds.map(m => `<div class="row"><span>${pillaHtml(m)} <b>${esc(m.nombre)}</b> · ${esc(m.dosis||"")}${m.pausada ? ' <span class="tag pc">En pausa</span>' : ""}
+      <div class="x">${esc(resumen(m))}${m.stock !== "" && m.stock != null ? ` · quedan ${esc(m.stock)}` : ""}</div></span>
+      <button class="sm" data-ed="${esc(m.id)}">Editar</button></div>`).join("") || '<p class="x">Aún no hay pastillas.</p>';
+}
+$("ajMeds").addEventListener("click", e => { const id = e.target.dataset.ed; if (id) abrirMed(id); });
+$("addMed").onclick = () => abrirMed();
+$("nombre").onchange = e => { S.nombre = e.target.value.trim(); guardar(); render(); };
+
+/* ---------- Formulario de pastilla ---------- */
+let editando = null, fColor = "#ffffff", fForma = "redonda", fDias = [1,2,3,4,5];
+function filaHora(v){
+  const d = document.createElement("div"); d.style.cssText = "display:flex;gap:8px";
+  d.innerHTML = `<input type="time" aria-label="Hora" value="${esc(v||"")}"><button class="sm" type="button" aria-label="Quitar hora">✕</button>`;
+  d.lastChild.onclick = () => d.remove(); $("fHoras").append(d);
+}
+function pintarOpciones(){
+  $("fColor").innerHTML = COLORES.map(c => `<button type="button" data-c="${c}" aria-pressed="${c===fColor}" style="background:${c}" aria-label="Color"></button>`).join("");
+  $("fForma").innerHTML = FORMAS.map(([v,l]) => `<button type="button" data-fo="${v}" aria-pressed="${v===fForma}">${l}</button>`).join("");
+  $("fDiasSem").innerHTML = DIAS.map((d,i) => `<button type="button" data-ds="${i}" aria-pressed="${fDias.includes(i)}">${d}</button>`).join("");
+}
+function verTipo(){
+  const t = $("fTipo").value;
+  $("xSemana").hidden = t !== "semana"; $("xDias").hidden = t !== "dias"; $("xCiclo").hidden = t !== "ciclo";
+  $("xHoras").hidden = $("xAvisos").hidden = t === "necesario";
+  $("xFin").hidden = t === "dias" || t === "necesario";
+}
+$("fColor").onclick = e => { const c = e.target.dataset.c; if (c){ fColor = c; pintarOpciones(); } };
+$("fForma").onclick = e => { const f = e.target.dataset.fo; if (f){ fForma = f; pintarOpciones(); } };
+$("fDiasSem").onclick = e => { const d = e.target.dataset.ds; if (d == null) return; const n = +d; fDias = fDias.includes(n) ? fDias.filter(x => x !== n) : fDias.concat(n); pintarOpciones(); };
+$("fTipo").onchange = verTipo;
+$("fMasHora").onclick = () => filaHora("");
+function abrirMed(id){
+  editando = id || null; const m = id ? medPorId(id) : {};
+  $("mT").textContent = id ? "Editar pastilla" : "Agregar pastilla";
+  $("fNom").value = m.nombre || ""; $("fDosis").value = m.dosis || ""; $("fObs").value = m.obs || "";
+  fColor = m.color || "#ffffff"; fForma = m.forma || "redonda"; fDias = (m.dias || [1,2,3,4,5]).slice();
+  $("fTipo").value = m.tipo || "diario";
+  $("fNumDias").value = m.numDias || ""; $("fOn").value = m.cicloOn || 21; $("fOff").value = m.cicloOff ?? 7;
+  $("fHoras").innerHTML = ""; (m.horas?.length ? m.horas : ["08:00"]).forEach(filaHora);
+  $("fIni").value = m.inicio || ymd(new Date()); $("fFin").value = m.fin || "";
+  $("fAntes").checked = m.antes !== false; $("fSeg").checked = m.segundo !== false;
+  $("fStock").value = m.stock ?? ""; $("fAviso").value = m.stockAviso ?? "";
+  $("fPausa").checked = !!m.pausada; $("xPausa").hidden = !id;
+  $("fErr").hidden = true;
+  $("mB").innerHTML = (id ? `<button class="b3" id="mDel">Borrar</button>` : "") + `<button class="b2" id="mX">Cancelar</button><button class="b1" id="mOk">Guardar</button>`;
+  pintarOpciones(); verTipo();
+  $("medDlg").showModal();
+}
+$("mB").addEventListener("click", e => {
+  const id = e.target.id; const err = t => { $("fErr").textContent = t; $("fErr").hidden = false; };
+  if (id === "mX"){ $("medDlg").close(); return; }
+  if (id === "mDel"){
+    if (!e.target.dataset.sure){ e.target.dataset.sure = "1"; e.target.textContent = "¿Seguro?"; return; }
+    S.meds = S.meds.filter(m => m.id !== editando); guardar(); $("medDlg").close(); render(); toast("Pastilla borrada"); return;
   }
-  h+=`<div class="card"><div class="title">⏰ Alarmas en el teléfono</div>
-      <p class="small muted">Pone las alarmas en el Calendario del iPhone: suenan <b>30 min antes</b> y <b>a la hora exacta</b>, con el nombre de la pastilla, aunque la app esté cerrada. Los días de descanso no suenan.</p>
-      <button class="btn pri full" id="cal">Poner alarmas en el Calendario</button>
-      <div class="hint">Cuando se abra el Calendario, toca <b>“Agregar todo”</b>. Si cambias o borras una pastilla, borra los eventos viejos (“💊 …”) del Calendario y vuelve a tocar este botón.<br>🔔 El teléfono no debe estar en silencio.</div></div>`;
-  h+=`<div class="card"><div class="title">🔊 Sonido dentro de la app</div>
-      <p class="small muted">Con la app abierta, suena un pito y dice el nombre de la pastilla.</p>
-      <button class="btn full" id="test">Probar alarma</button></div>`;
-  h+=`<div class="card"><div class="title">👤 Tu nombre</div><input class="in" id="nom" value="${esc(S.nombre)}" placeholder="Para saludarte" style="margin-top:8px"></div>`;
-  h+=`<div class="card"><div class="title">💾 Respaldo</div>
-      <p class="small muted">Guarda una copia por si cambias de teléfono o se borran los datos.</p>
-      <div class="btns"><button class="btn" id="exp">Guardar copia</button><button class="btn ghost" id="imp">Cargar copia</button></div>
-      <input type="file" id="impFile" accept=".json,application/json" style="display:none"></div>`;
-  $('#main').innerHTML=h;
-  $('#cal').onclick=exportarCalendario;
-  $('#test').onclick=()=>{ unlockAudio(); mostrarAlarma({m:{nombre:'Prueba',dosis:'1 pastilla',color:'#7c4dff',forma:'redonda'},h:(()=>{const n=new Date();return pad(n.getHours())+':'+pad(n.getMinutes());})(),k:'test',ds:todayStr()},'ahora'); };
-  $('#nom').onchange=e=>{ S.nombre=e.target.value.trim(); save(); toast('Guardado'); };
-  $('#exp').onclick=exportarRespaldo;
-  $('#imp').onclick=()=>$('#impFile').click();
-  $('#impFile').onchange=e=>{
-    const f=e.target.files[0]; if(!f) return;
-    const r=new FileReader(); r.onload=()=>{
-      try{ const d=JSON.parse(r.result); if(!d.meds) throw 0; if(!confirm('Esto reemplaza los datos actuales. ¿Seguir?')) return; S=Object.assign({meds:[],log:{},fired:{},nombre:''},d); save(); toast('Copia cargada'); render(); }
-      catch(err){ toast('Ese archivo no es una copia válida'); }
-    }; r.readAsText(f);
+  if (id !== "mOk") return;
+  const tipo = $("fTipo").value;
+  const nombre = $("fNom").value.trim();
+  const horas = [...new Set([...$("fHoras").querySelectorAll("input")].map(i => i.value).filter(Boolean))].sort();
+  if (!nombre) return err("Falta el nombre.");
+  if (tipo !== "necesario" && !horas.length) return err("Pon al menos una hora.");
+  if (tipo === "semana" && !fDias.length) return err("Elige al menos un día.");
+  if (tipo === "dias" && !(+$("fNumDias").value > 0)) return err("Pon el número de días.");
+  if (!$("fIni").value) return err("Pon la fecha en que empieza.");
+  if (!$("xFin").hidden && $("fFin").value && $("fFin").value < $("fIni").value) return err("La fecha final es antes del inicio.");
+  const st = $("fStock").value;
+  const m = {
+    id: editando || uid(), nombre, dosis: $("fDosis").value.trim(), obs: $("fObs").value.trim(),
+    color: fColor, forma: fForma, tipo, horas: tipo === "necesario" ? [] : horas,
+    dias: fDias.slice(), numDias: parseInt($("fNumDias").value) || 0,
+    cicloOn: Math.max(1, parseInt($("fOn").value) || 21), cicloOff: Math.max(0, parseInt($("fOff").value) || 0),
+    inicio: $("fIni").value, fin: $("xFin").hidden ? "" : $("fFin").value,
+    antes: $("fAntes").checked, segundo: $("fSeg").checked,
+    stock: st === "" ? "" : Math.max(0, parseInt(st) || 0), stockAviso: $("fAviso").value === "" ? 5 : parseInt($("fAviso").value),
+    pausada: editando ? $("fPausa").checked : false
   };
+  const i = S.meds.findIndex(x => x.id === m.id);
+  if (i >= 0) S.meds[i] = m; else S.meds.push(m);
+  guardar(); $("medDlg").close(); render();
+  toast(editando ? "Cambios guardados" : "Pastilla agregada");
+  if (tipo !== "necesario") setTimeout(() => { if (confirm("¿Poner (o actualizar) las alarmas en el Calendario del teléfono ahora?")) exportarCalendario(); }, 600);
+});
+
+/* ---------- Alarmas en el Calendario (.ics) ---------- */
+const icsEsc = s => String(s||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");
+const icsFecha = (f, hr) => f.replace(/-/g,"") + "T" + hr.replace(":","") + "00";
+const doblar = l => { const o = []; while (l.length > 70){ o.push(l.slice(0,70)); l = " " + l.slice(70); } o.push(l); return o.join("\r\n"); };
+function construirICS(){
+  const L = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//MisPastillas//ES","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:Mis Pastillas"];
+  const stamp = new Date().toISOString().replace(/[-:]/g,"").split(".")[0] + "Z"; let n = 0;
+  const hoy = ymd(new Date());
+  for (const m of S.meds){
+    if (m.tipo === "necesario" || m.pausada) continue;
+    const fin = finDe(m); if (fin && fin < hoy) continue;
+    const until = fin ? ";UNTIL=" + fin.replace(/-/g,"") + "T235959" : "";
+    for (const hr of (m.horas || [])){
+      const ini = [];
+      if (m.tipo === "diario") ini.push([m.inicio, "FREQ=DAILY" + until]);
+      if (m.tipo === "semana"){
+        let d0 = m.inicio; for (let i = 0; i < 7 && !(m.dias||[]).includes(parseYmd(d0).getDay()); i++) d0 = addDias(d0, 1);
+        ini.push([d0, "FREQ=WEEKLY;BYDAY=" + (m.dias||[]).map(d => ["SU","MO","TU","WE","TH","FR","SA"][d]).join(",") + until]);
+      }
+      if (m.tipo === "dias") ini.push([m.inicio, "FREQ=DAILY;COUNT=" + Math.max(1, +m.numDias || 1)]);
+      if (m.tipo === "ciclo"){
+        const on = Math.max(1, +m.cicloOn || 21), off = Math.max(0, +m.cicloOff || 0);
+        if (!off) ini.push([m.inicio, "FREQ=DAILY" + until]);
+        else for (let k = 0; k < on; k++) ini.push([addDias(m.inicio, k), "FREQ=DAILY;INTERVAL=" + (on+off) + until]);
+      }
+      ini.forEach(([d0, rr], i) => {
+        const [hh, mm] = hr.split(":").map(Number);
+        L.push("BEGIN:VEVENT", "UID:" + m.id + "-" + hr.replace(":","") + "-" + i + "@mispastillas", "DTSTAMP:" + stamp,
+          "DTSTART:" + icsFecha(d0, hr), "DTEND:" + icsFecha(d0, pad(hh) + ":" + pad(Math.min(59, mm + 10))), "RRULE:" + rr,
+          doblar("SUMMARY:" + icsEsc("💊 " + m.nombre + (m.dosis ? " – " + m.dosis : ""))),
+          doblar("DESCRIPTION:" + icsEsc("Hora de tomar " + m.nombre + (m.obs ? ". " + m.obs : "") + ". Márcala en Mis Pastillas.")),
+          "TRANSP:TRANSPARENT");
+        if (m.antes !== false) L.push("BEGIN:VALARM","ACTION:DISPLAY", doblar("DESCRIPTION:" + icsEsc("En 30 min: " + m.nombre + ". ¿La llevas contigo?")), "TRIGGER:-PT30M","END:VALARM");
+        L.push("BEGIN:VALARM","ACTION:DISPLAY", doblar("DESCRIPTION:" + icsEsc("¡Ahora! " + m.nombre)), "TRIGGER:PT0M","END:VALARM","END:VEVENT");
+        n++;
+      });
+    }
+  }
+  L.push("END:VCALENDAR");
+  return {txt: L.join("\r\n"), n};
 }
 async function compartirArchivo(nombre, contenido, tipo){
-  const blob=new Blob([contenido],{type:tipo});
-  try{
-    const file=new File([blob],nombre,{type:tipo});
-    if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:nombre}); return; }
-  }catch(e){ if(e && e.name==='AbortError') return; }
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=nombre;
-  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
-}
-function exportarRespaldo(){
-  compartirArchivo('mis-pastillas-respaldo-'+todayStr()+'.json', JSON.stringify(S), 'application/json');
-}
-
-/* ---------- alarmas en el Calendario (.ics) ---------- */
-function icsEsc(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n'); }
-function icsDate(ds,t){ return ds.replace(/-/g,'')+'T'+t.replace(':','')+'00'; }
-function fold(line){ // líneas largas según el estándar
-  const out=[]; let l=line;
-  while(l.length>70){ out.push(l.slice(0,70)); l=' '+l.slice(70); }
-  out.push(l); return out.join('\r\n');
-}
-function construirICS(){
-  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MisPastillas//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Mis Pastillas'];
-  const stamp=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
-  let n=0;
-  S.meds.forEach(m=>{
-    if(m.tipo==='necesario'||m.pausada) return;
-    const fin=endDate(m);
-    if(fin && fin<todayStr()) return;
-    const until = fin ? ';UNTIL='+fin.replace(/-/g,'')+'T235959' : '';
-    (m.horas||[]).forEach(h=>{
-      const starts=[]; // [fecha inicio, rrule]
-      if(m.tipo==='diario') starts.push([m.inicio,'FREQ=DAILY'+until]);
-      if(m.tipo==='semana'){
-        const by=(m.dias||[]).map(d=>['SU','MO','TU','WE','TH','FR','SA'][d]).join(',');
-        // primer día válido
-        let d0=m.inicio; for(let i=0;i<7&&!(m.dias||[]).includes(parseD(d0).getDay());i++) d0=addDays(d0,1);
-        starts.push([d0,'FREQ=WEEKLY;BYDAY='+by+until]);
-      }
-      if(m.tipo==='dias') starts.push([m.inicio,'FREQ=DAILY;COUNT='+Math.max(1,+m.numDias||1)]);
-      if(m.tipo==='ciclo'){
-        const on=Math.max(1,+m.cicloOn||21), off=Math.max(0,+m.cicloOff||0);
-        if(off===0) starts.push([m.inicio,'FREQ=DAILY'+until]);
-        else for(let k=0;k<on;k++) starts.push([addDays(m.inicio,k),'FREQ=DAILY;INTERVAL='+(on+off)+until]);
-      }
-      starts.forEach(([d0,rr],i)=>{
-        const [hh,mm]=h.split(':').map(Number);
-        const endT=pad(hh)+':'+pad(Math.min(59,mm+10));
-        L.push('BEGIN:VEVENT');
-        L.push('UID:'+m.id+'-'+h.replace(':','')+'-'+i+'@mispastillas');
-        L.push('DTSTAMP:'+stamp);
-        L.push('DTSTART:'+icsDate(d0,h));
-        L.push('DTEND:'+icsDate(d0,endT));
-        L.push('RRULE:'+rr);
-        L.push(fold('SUMMARY:'+icsEsc('💊 '+m.nombre+(m.dosis?' – '+m.dosis:''))));
-        L.push(fold('DESCRIPTION:'+icsEsc('Hora de tomar '+m.nombre+(m.dosis?' ('+m.dosis+')':'')+(m.instr?'. '+m.instr:'')+'. Márcala en la app Mis Pastillas.')));
-        L.push('TRANSP:TRANSPARENT');
-        if(m.antes){
-          L.push('BEGIN:VALARM','ACTION:DISPLAY',fold('DESCRIPTION:'+icsEsc('En 30 min: '+m.nombre+'. ¿La llevas contigo?')),'TRIGGER:-PT30M','END:VALARM');
-        }
-        L.push('BEGIN:VALARM','ACTION:DISPLAY',fold('DESCRIPTION:'+icsEsc('¡Ahora! '+m.nombre)),'TRIGGER:PT0M','END:VALARM');
-        L.push('END:VEVENT'); n++;
-      });
-    });
-  });
-  L.push('END:VCALENDAR');
-  return {txt:L.join('\r\n'), n};
+  const blob = new Blob([contenido], {type: tipo});
+  try { const file = new File([blob], nombre, {type: tipo}); if (navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:nombre}); return; } }
+  catch (e) { if (e && e.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.append(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
 }
 function exportarCalendario(){
-  const {txt,n}=construirICS();
-  if(!n){ toast('Primero agrega una pastilla con horario'); return; }
-  // En iPhone, abrir el archivo .ics muestra "Agregar todo" al Calendario
-  const blob=new Blob([txt],{type:'text/calendar;charset=utf-8'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a'); a.href=url; a.download='mis-pastillas.ics'; a.rel='noopener';
-  document.body.appendChild(a); a.click();
-  setTimeout(()=>{ a.remove(); },1000);
-  setTimeout(()=>{
-    openSheet(`<h2>¿Se abrió el Calendario?</h2>
-      <p class="muted small">Debe salir “Agregar todo”. Si no salió, usa la otra forma.</p>
-      <div class="btns"><button class="btn ghost" id="otra">Otra forma</button><button class="btn pri" id="listo">Sí, listo</button></div>`);
-    $('#listo').onclick=()=>{ closeSheet(); toast('¡Alarmas puestas! ⏰'); };
-    $('#otra').onclick=()=>{ closeSheet(); compartirArchivo('mis-pastillas.ics',txt,'text/calendar'); };
-  },1500);
+  const {txt, n} = construirICS();
+  if (!n){ toast("Primero agrega una pastilla con hora"); return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], {type:"text/calendar;charset=utf-8"})); a.download = "mis-pastillas.ics";
+  document.body.append(a); a.click(); setTimeout(() => a.remove(), 1000);
+  setTimeout(() => {
+    if (!confirm("¿Se abrió el Calendario con “Agregar todo”?\n\nToca Cancelar si NO se abrió, para probar de otra forma.")) compartirArchivo("mis-pastillas.ics", txt, "text/calendar");
+    else toast("¡Alarmas puestas! ⏰");
+  }, 1800);
 }
+$("cal").onclick = exportarCalendario;
 
-/* ---------- alarma con la app abierta ---------- */
-let audioCtx=null, beepTimer=null, alarmaActual=null;
-function unlockAudio(){
-  try{
-    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==='suspended') audioCtx.resume();
-  }catch(e){}
+/* ---------- Pito y alarma con la app abierta ---------- */
+let ctx = null, pitoTimer = null, alarmaKey = null;
+async function activarSonido(){
+  try { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume(); } catch {}
+  $("sonido").textContent = "🔔 Sonido"; $("sonido").classList.add("on"); $("sonido").setAttribute("aria-pressed","true");
 }
-document.addEventListener('touchstart',unlockAudio,{once:true,passive:true});
-document.addEventListener('click',unlockAudio,{once:true});
-function beep(){
-  if(!audioCtx) return;
-  try{
-    const t=audioCtx.currentTime;
-    [0,0.25,0.5].forEach(off=>{
-      const o=audioCtx.createOscillator(), g=audioCtx.createGain();
-      o.type='sine'; o.frequency.value=off===0.5?1175:880;
-      g.gain.setValueAtTime(0.0001,t+off); g.gain.exponentialRampToValueAtTime(0.5,t+off+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+off+0.2);
-      o.connect(g); g.connect(audioCtx.destination); o.start(t+off); o.stop(t+off+0.22);
-    });
-  }catch(e){}
-  if(navigator.vibrate) navigator.vibrate([300,150,300]);
+function pito(){
+  if (ctx){ try {
+    const t0 = ctx.currentTime;
+    for (let i = 0; i < 3; i++){
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "square"; o.frequency.value = i === 2 ? 1175 : 880; o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.0001, t0 + i*0.5); g.gain.exponentialRampToValueAtTime(0.3, t0 + i*0.5 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + i*0.5 + 0.35);
+      o.start(t0 + i*0.5); o.stop(t0 + i*0.5 + 0.4);
+    }
+  } catch {} }
+  try { navigator.vibrate?.([300,150,300,150,300]); } catch {}
 }
-function hablar(txt){
-  try{ if('speechSynthesis' in window){ const u=new SpeechSynthesisUtterance(txt); u.lang='es-ES'; speechSynthesis.cancel(); speechSynthesis.speak(u); } }catch(e){}
-}
-function mostrarAlarma(x,tipo){
-  alarmaActual=x.k;
-  const m=x.m;
-  const titulo = tipo==='antes' ? 'En 30 minutos' : (tipo==='segundo' ? '¿Ya te la tomaste?' : '¡Hora de tu pastilla!');
-  const sub = tipo==='antes' ? '¿La llevas contigo?' : (m.instr||'');
-  $('#layer').innerHTML=`<div class="alarm">
+function hablar(t){ try { const u = new SpeechSynthesisUtterance(t); u.lang = "es-ES"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch {} }
+$("sonido").onclick = async () => { await activarSonido(); pito(); render(); };
+document.addEventListener("pointerdown", () => { if (ctx && ctx.state === "suspended") ctx.resume(); }, {passive:true});
+
+function mostrarAlarma(d, tipo){
+  alarmaKey = d.key; sonando = d.key; render();
+  const m = d.m;
+  const titulo = tipo === "antes" ? "En 30 minutos te toca" : tipo === "otra" ? "¿Ya te la tomaste?" : "¡Hora de tu pastilla!";
+  $("alarma").innerHTML = `<div class="alarm">
     <div class="ring">⏰</div>
-    <div style="margin-top:12px">${pillIcon(m)}</div>
     <h2>${titulo}</h2>
-    <p><b style="font-size:24px">${esc(m.nombre)}</b></p>
-    <p>${esc(m.dosis||'')} · ${hm(x.h)}</p>
-    ${sub?`<p>${esc(sub)}</p>`:''}
-    <div style="display:flex;flex-direction:column;gap:10px;width:100%;max-width:320px;margin-top:24px">
-      ${tipo!=='antes'&&x.k!=='test'?`<button class="btn" id="aTom">✓ Ya me la tomé</button><button class="btn ghost" id="aPos">Recordarme en 10 min</button>`:''}
-      <button class="btn ghost" id="aCer">${tipo==='antes'?'Entendido':'Cerrar'}</button>
+    <div class="nm">${pillaHtml(m)} ${esc(m.nombre)}</div>
+    <p>${esc(m.dosis || "")} · ${esc(h12s(d.hr))}</p>
+    ${tipo === "antes" ? "<p><b>¿La llevas contigo?</b></p>" : m.obs ? `<p>${esc(m.obs)}</p>` : ""}
+    <div class="bts">
+      ${tipo !== "antes" && d.key !== "prueba" ? `<button id="aTom" style="background:var(--ok);color:#fff">✓ Ya me la tomé</button><button id="aPos" style="background:rgba(255,255,255,.18);color:#fff">Recuérdame en 10 min</button>` : ""}
+      <button id="aCer" style="background:#fff;color:var(--navy)">${tipo === "antes" ? "Entendido" : "Cerrar"}</button>
     </div></div>`;
-  beep(); clearInterval(beepTimer); let c=0;
-  beepTimer=setInterval(()=>{ if(++c>=8){clearInterval(beepTimer);return;} beep(); },2500);
-  const frase = tipo==='antes' ? ('En treinta minutos te toca '+m.nombre+'. ¿La llevas contigo?') : ('Hora de tomar '+m.nombre);
-  setTimeout(()=>hablar(frase),900);
-  const tb=$('#aTom'); if(tb) tb.onclick=()=>tomar(x.k);
-  const pb=$('#aPos'); if(pb) pb.onclick=()=>{ S.fired[x.k+'|pos']=Date.now()+10*60000; save(); closeAlarm(); toast('Te aviso en 10 minutos'); };
-  $('#aCer').onclick=()=>closeAlarm();
+  pito(); clearInterval(pitoTimer); let c = 0;
+  pitoTimer = setInterval(() => { if (++c >= 10){ clearInterval(pitoTimer); return; } pito(); }, 3000);
+  setTimeout(() => hablar(tipo === "antes" ? `En treinta minutos te toca ${m.nombre}. ¿La llevas contigo?` : `Hora de tomar ${m.nombre}`), 1700);
+  const tb = $("aTom"); if (tb) tb.onclick = () => marcar(d.key, ahoraHM(), "");
+  const pb = $("aPos"); if (pb) pb.onclick = () => { S.fired[d.key + "|pos"] = Date.now() + 10*60000; guardar(); cerrarAlarma(); toast("Te aviso en 10 minutos"); };
+  $("aCer").onclick = cerrarAlarma;
 }
-function closeAlarm(k){
-  if(k && alarmaActual && k!==alarmaActual) return;
-  clearInterval(beepTimer); alarmaActual=null;
-  try{ speechSynthesis.cancel(); }catch(e){}
-  if($('.alarm')) $('#layer').innerHTML='';
+function cerrarAlarma(){
+  clearInterval(pitoTimer); alarmaKey = null; $("alarma").innerHTML = "";
+  try { speechSynthesis.cancel(); } catch {}
+  setTimeout(() => { sonando = null; render(); }, 8000);
 }
-function revisarAlarmas(){
-  if(alarmaActual) return;
-  const now=new Date(); const t=todayStr();
-  const ayer=addDays(t,-1);
-  const lista=dosisDelDia(t).concat(dosisDelDia(addDays(t,1))).concat(dosisDelDia(ayer));
-  for(const x of lista){
-    if(x.log) continue;
-    const when=atTime(x.ds,x.h); const diff=(when-now)/60000; // minutos que faltan
-    const F=S.fired;
-    if(x.m.antes && diff<=30 && diff>25 && !F[x.k+'|antes']){ F[x.k+'|antes']=1; save(); mostrarAlarma(x,'antes'); return; }
-    if(diff<=0 && diff>-15 && !F[x.k+'|ahora']){ F[x.k+'|ahora']=1; save(); mostrarAlarma(x,'ahora'); return; }
-    if(x.m.segundo && diff<=-30 && diff>-45 && !F[x.k+'|seg']){ F[x.k+'|seg']=1; save(); mostrarAlarma(x,'segundo'); return; }
-    const pos=F[x.k+'|pos'];
-    if(pos && pos>1 && now.getTime()>=pos){ F[x.k+'|pos']=1; save(); mostrarAlarma(x,'ahora'); return; }
+$("probar").onclick = async () => { await activarSonido(); mostrarAlarma({key:"prueba", hr: ahoraHM(), m:{nombre:"Pastilla de prueba", dosis:"1 pastilla", color:"#ff8fab", forma:"redonda"}}, "ahora"); };
+
+function revisarHora(){
+  if (alarmaKey) return;
+  const now = new Date(), hoy = ymd(now);
+  const lista = dosisDelDia(addDias(hoy,-1)).concat(dosisDelDia(hoy), dosisDelDia(addDias(hoy,1)));
+  for (const d of lista){
+    if (S.log[d.key]) continue;
+    const falta = (momento(d.f, d.hr) - now) / 60000, F = S.fired;
+    let tipo = null;
+    if (d.m.antes !== false && falta <= 30 && falta > 25 && !F[d.key+"|antes"]) tipo = "antes";
+    else if (falta <= 0 && falta > -15 && !F[d.key+"|ahora"]) tipo = "ahora";
+    else if (d.m.segundo !== false && falta <= -30 && falta > -45 && !F[d.key+"|otra"]) tipo = "otra";
+    else if (F[d.key+"|pos"] > 1 && now.getTime() >= F[d.key+"|pos"]){ F[d.key+"|pos"] = 1; tipo = "ahora"; }
+    if (tipo){ F[d.key+"|"+tipo] = 1; guardar(); mostrarAlarma(d, tipo); return; }
   }
 }
-function limpiarFired(){ // borra marcas viejas
-  const lim=addDays(todayStr(),-3); let ch=false;
-  Object.keys(S.fired).forEach(k=>{ const ds=k.split('|')[1]; if(ds && ds<lim){ delete S.fired[k]; ch=true; } });
-  if(ch) save();
+function limpiarFired(){
+  const lim = addDias(ymd(new Date()), -3);
+  for (const k of Object.keys(S.fired)){ const f = k.split("|")[1]; if (f && f < lim) delete S.fired[k]; }
+  guardar();
 }
 
-/* ---------- arranque ---------- */
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{ tab=b.dataset.tab; if(tab==='hoy') viewDate=todayStr(); render(); });
-$('#fab').onclick=()=>formMed(null);
-let ultimoDia=todayStr();
-setInterval(()=>{
-  revisarAlarmas();
-  if(todayStr()!==ultimoDia){ ultimoDia=todayStr(); viewDate=ultimoDia; if(tab==='hoy') renderHoy(); }
-  else if(tab==='hoy' && !$('#modal') && !alarmaActual) renderHoy();
-},20000);
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ S=load(); if(!$('#modal')) render(); revisarAlarmas(); } });
-limpiarFired();
-render();
-setTimeout(revisarAlarmas,1500);
-if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
+/* ---------- Lista para el médico y respaldo ---------- */
+$("medico").onclick = () => {
+  const hoy = ymd(new Date());
+  let t = `MIS PASTILLAS — ${new Date().toLocaleDateString("es-VE",{day:"numeric", month:"long", year:"numeric"})}\n${S.nombre ? "Paciente: " + S.nombre + "\n" : ""}\n`;
+  for (const m of S.meds){ const fin = finDe(m); if (m.pausada || (fin && fin < hoy)) continue;
+    t += `• ${m.nombre}${m.dosis ? " (" + m.dosis + ")" : ""}\n   ${resumen(m)}${m.obs ? "\n   " + m.obs : ""}\n   Desde el ${fCorta(m.inicio)}\n`; }
+  $("medicoTxt").textContent = t; $("medicoDlg").showModal();
+};
+$("mdX").onclick = () => $("medicoDlg").close();
+$("mdS").onclick = async () => { const t = $("medicoTxt").textContent; try { if (navigator.share) await navigator.share({title:"Mis pastillas", text:t}); else { await navigator.clipboard.writeText(t); toast("Copiado"); } } catch {} };
+$("exp").onclick = () => compartirArchivo(`mis-pastillas-respaldo-${ymd(new Date())}.json`, JSON.stringify(S), "application/json");
+$("imp").onclick = () => $("impFile").click();
+$("impFile").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader(); r.onload = () => {
+    try { const d = JSON.parse(r.result); if (!Array.isArray(d.meds)) throw 0; if (!confirm("Esto reemplaza los datos actuales. ¿Seguir?")) return; S = Object.assign({meds:[], log:{}, fired:{}, nombre:""}, d); guardar(); render(); toast("Copia cargada"); }
+    catch { toast("Ese archivo no es una copia válida"); }
+  }; r.readAsText(f); e.target.value = "";
+};
+
+/* ---------- Pestañas y arranque ---------- */
+function tab(v){ for (const k of ["hoy","hist","aj"]){ $("v-"+k).hidden = k !== v; $("t-"+k).setAttribute("aria-selected", k === v); } window.scrollTo(0,0); }
+$("t-hoy").onclick = () => { dia = ymd(new Date()); tab("hoy"); render(); };
+$("t-hist").onclick = () => tab("hist");
+$("t-aj").onclick = () => tab("aj");
+
+let ultimoDia = ymd(new Date());
+limpiarFired(); render();
+setTimeout(revisarHora, 1500);
+setInterval(() => {
+  revisarHora();
+  const h = ymd(new Date()); if (h !== ultimoDia){ if (dia === ultimoDia) dia = h; ultimoDia = h; }
+  if (!document.querySelector("dialog[open]")) render();
+}, 20000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden){ cargar(); if (!document.querySelector("dialog[open]")) render(); revisarHora(); } });
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
 </script>
 </body>
 </html>
