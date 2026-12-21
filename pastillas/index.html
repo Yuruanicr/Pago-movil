@@ -212,7 +212,10 @@ dialog label{display:block;font-size:14px;font-weight:800;margin:12px 0 4px}
 <dialog id="medDlg">
   <h2 id="mT">Agregar pastilla</h2>
   <label for="fNom">Nombre</label><input id="fNom" maxlength="40" placeholder="Ej.: Anticonceptiva, Vitamina D">
-  <label for="fDosis">Dosis</label><input id="fDosis" maxlength="40" placeholder="Ej.: 1 pastilla, 500 mg">
+  <label for="fDosis">Dosis (cuántas)</label><input id="fDosis" maxlength="40" placeholder="Ej.: 1 pastilla, ½ tableta, 1 cucharada">
+  <label for="fCant">Miligramos / mililitros</label>
+  <div class="two"><input id="fCant" type="number" inputmode="decimal" min="0" step="any" placeholder="Ej.: 500"><select id="fUni"><option value="mg">mg (miligramos)</option><option value="ml">ml (mililitros)</option><option value="mcg">mcg (microgramos)</option><option value="g">g (gramos)</option><option value="UI">UI</option><option value="gotas">gotas</option></select></div>
+  <label for="fDesc">Descripción (opcional)</label><textarea id="fDesc" rows="2" maxlength="300" placeholder="Ej.: pastilla blanca pequeña, para la tiroides"></textarea>
   <label for="fObs">Cómo se toma (opcional)</label><input id="fObs" maxlength="60" placeholder="Ej.: con comida, en ayunas">
   <label>Color</label><div class="colors" id="fColor"></div>
   <label>Forma</label><div class="chips" id="fForma"></div>
@@ -285,6 +288,8 @@ const momento = (fecha, hr) => { const d = parseYmd(fecha); const [h,m] = hr.spl
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 const estadoTxt = r => r == null ? "" : r <= TOLERANCIA ? (r < -30 ? `${-r} min antes` : "a tiempo") : r < 60 ? `${r} min tarde` : `${Math.floor(r/60)} h ${r%60} min tarde`;
 const estadoCls = r => r != null && r > TOLERANCIA ? "tarde" : "ok2";
+const cantTxt = m => m.cant ? `${String(m.cant).replace(".",",")} ${m.uni || "mg"}` : "";
+const dosisTxt = m => [m.dosis, cantTxt(m)].filter(Boolean).join(" · ");
 const pillaHtml = m => `<span class="pill ${esc(m.forma||"redonda")}" style="background:${esc(m.color||"#fff")}"></span>`;
 function toast(t){ const e = document.createElement("div"); e.className = "toast"; e.textContent = t; document.body.append(e); setTimeout(() => e.remove(), 2600); }
 
@@ -363,8 +368,9 @@ function render(){
       <div class="h">${h12s(d.hr).replace(/ (am|pm)/,"<small>$1</small>")}</div>
       <div>
         <div class="n">${pillaHtml(d.m)}<span>${esc(d.m.nombre)}</span></div>
-        <div class="d">${esc(d.m.dosis || "")}</div>
+        <div class="d">${esc(dosisTxt(d.m))}</div>
         ${d.m.obs ? `<div class="x">${esc(d.m.obs)}</div>` : ""}
+        ${d.m.desc ? `<div class="x" style="font-style:italic">${esc(d.m.desc)}</div>` : ""}
         ${d.info ? `<span class="tag tmp">${esc(d.info)}</span>` : ""}
         ${st ? `<div class="st">${st}</div>` : ""}
         ${t && t.nota ? `<div class="note">“${esc(t.nota)}”</div>` : ""}
@@ -384,7 +390,7 @@ function render(){
     html += `<div class="part">SOLO SI HACE FALTA</div>`;
     for (const m of nec){
       const tomas = Object.entries(S.log).filter(([k]) => k.startsWith(m.id + "|" + dia + "|")).map(([,v]) => h12s(v.at));
-      html += `<div class="dose"><div class="h">—</div><div><div class="n">${pillaHtml(m)}<span>${esc(m.nombre)}</span></div><div class="d">${esc(m.dosis||"")}</div>${tomas.length ? `<div class="st" style="color:var(--ok)">Tomada: ${esc(tomas.join(", "))}</div>` : ""}</div><button class="go" data-prn="${esc(m.id)}">Anotar</button></div>`;
+      html += `<div class="dose"><div class="h">—</div><div><div class="n">${pillaHtml(m)}<span>${esc(m.nombre)}</span></div><div class="d">${esc(dosisTxt(m))}</div>${m.desc ? `<div class="x" style="font-style:italic">${esc(m.desc)}</div>` : ""}${tomas.length ? `<div class="st" style="color:var(--ok)">Tomada: ${esc(tomas.join(", "))}</div>` : ""}</div><button class="go" data-prn="${esc(m.id)}">Anotar</button></div>`;
     }
   }
   if (!S.meds.length) html = `<div class="empty"><div class="big">💊</div><p><b>Aún no hay pastillas</b></p><p class="x">Toca el botón para agregar la primera.</p><button class="add" id="primera">+ Agregar pastilla</button></div>`;
@@ -433,8 +439,8 @@ function abrir(key){
   actual = {key, m, f, hr};
   const t = S.log[key];
   $("dT").textContent = `${m.nombre} · ${h12s(hr)}`;
-  $("dD").textContent = m.dosis || "";
-  $("dI").textContent = m.obs || "";
+  $("dD").textContent = dosisTxt(m);
+  $("dI").textContent = [m.obs, m.desc].filter(Boolean).join(" — ");
   $("dB2").innerHTML = "";
   if (t){
     $("dForm").hidden = true;
@@ -491,7 +497,7 @@ function resumen(m){
 function renderAjustes(){
   $("instalar").hidden = !!(navigator.standalone || matchMedia("(display-mode: standalone)").matches);
   if (document.activeElement !== $("nombre")) $("nombre").value = S.nombre || "";
-  $("ajMeds").innerHTML = S.meds.map(m => `<div class="row"><span>${pillaHtml(m)} <b>${esc(m.nombre)}</b> · ${esc(m.dosis||"")}${m.pausada ? ' <span class="tag pc">En pausa</span>' : ""}
+  $("ajMeds").innerHTML = S.meds.map(m => `<div class="row"><span>${pillaHtml(m)} <b>${esc(m.nombre)}</b> · ${esc(dosisTxt(m))}${m.pausada ? ' <span class="tag pc">En pausa</span>' : ""}
       <div class="x">${esc(resumen(m))}${m.stock !== "" && m.stock != null ? ` · quedan ${esc(m.stock)}` : ""}</div></span>
       <button class="sm" data-ed="${esc(m.id)}">Editar</button></div>`).join("") || '<p class="x">Aún no hay pastillas.</p>';
 }
@@ -526,6 +532,7 @@ function abrirMed(id){
   editando = id || null; const m = id ? medPorId(id) : {};
   $("mT").textContent = id ? "Editar pastilla" : "Agregar pastilla";
   $("fNom").value = m.nombre || ""; $("fDosis").value = m.dosis || ""; $("fObs").value = m.obs || "";
+  $("fCant").value = m.cant ?? ""; $("fUni").value = m.uni || "mg"; $("fDesc").value = m.desc || "";
   fColor = m.color || "#ffffff"; fForma = m.forma || "redonda"; fDias = (m.dias || [1,2,3,4,5]).slice();
   $("fTipo").value = m.tipo || "diario";
   $("fNumDias").value = m.numDias || ""; $("fOn").value = m.cicloOn || 21; $("fOff").value = m.cicloOff ?? 7;
@@ -559,6 +566,7 @@ $("mB").addEventListener("click", e => {
   const st = $("fStock").value;
   const m = {
     id: editando || uid(), nombre, dosis: $("fDosis").value.trim(), obs: $("fObs").value.trim(),
+    cant: $("fCant").value === "" ? "" : Math.max(0, parseFloat($("fCant").value) || 0), uni: $("fUni").value, desc: $("fDesc").value.trim(),
     color: fColor, forma: fForma, tipo, horas: tipo === "necesario" ? [] : horas,
     dias: fDias.slice(), numDias: parseInt($("fNumDias").value) || 0,
     cicloOn: Math.max(1, parseInt($("fOn").value) || 21), cicloOff: Math.max(0, parseInt($("fOff").value) || 0),
@@ -603,8 +611,8 @@ function construirICS(){
         const [hh, mm] = hr.split(":").map(Number);
         L.push("BEGIN:VEVENT", "UID:" + m.id + "-" + hr.replace(":","") + "-" + i + "@mispastillas", "DTSTAMP:" + stamp,
           "DTSTART:" + icsFecha(d0, hr), "DTEND:" + icsFecha(d0, pad(hh) + ":" + pad(Math.min(59, mm + 10))), "RRULE:" + rr,
-          doblar("SUMMARY:" + icsEsc("💊 " + m.nombre + (m.dosis ? " – " + m.dosis : ""))),
-          doblar("DESCRIPTION:" + icsEsc("Hora de tomar " + m.nombre + (m.obs ? ". " + m.obs : "") + ". Márcala en Mis Pastillas.")),
+          doblar("SUMMARY:" + icsEsc("💊 " + m.nombre + (dosisTxt(m) ? " – " + dosisTxt(m) : ""))),
+          doblar("DESCRIPTION:" + icsEsc("Hora de tomar " + m.nombre + (dosisTxt(m) ? " (" + dosisTxt(m) + ")" : "") + (m.obs ? ". " + m.obs : "") + (m.desc ? ". " + m.desc : "") + ". Márcala en Mis Pastillas.")),
           "TRANSP:TRANSPARENT");
         if (m.antes !== false) L.push("BEGIN:VALARM","ACTION:DISPLAY", doblar("DESCRIPTION:" + icsEsc("En 30 min: " + m.nombre + ". ¿La llevas contigo?")), "TRIGGER:-PT30M","END:VALARM");
         L.push("BEGIN:VALARM","ACTION:DISPLAY", doblar("DESCRIPTION:" + icsEsc("¡Ahora! " + m.nombre)), "TRIGGER:PT0M","END:VALARM","END:VEVENT");
@@ -664,7 +672,8 @@ function mostrarAlarma(d, tipo){
     <div class="ring">⏰</div>
     <h2>${titulo}</h2>
     <div class="nm">${pillaHtml(m)} ${esc(m.nombre)}</div>
-    <p>${esc(m.dosis || "")} · ${esc(h12s(d.hr))}</p>
+    <p>${esc(dosisTxt(m))}${dosisTxt(m) ? " · " : ""}${esc(h12s(d.hr))}</p>
+    ${m.desc ? `<p style="opacity:.85">${esc(m.desc)}</p>` : ""}
     ${tipo === "antes" ? "<p><b>¿La llevas contigo?</b></p>" : m.obs ? `<p>${esc(m.obs)}</p>` : ""}
     <div class="bts">
       ${tipo !== "antes" && d.key !== "prueba" ? `<button id="aTom" style="background:var(--ok);color:#fff">✓ Ya me la tomé</button><button id="aPos" style="background:rgba(255,255,255,.18);color:#fff">Recuérdame en 10 min</button>` : ""}
@@ -710,7 +719,7 @@ $("medico").onclick = () => {
   const hoy = ymd(new Date());
   let t = `MIS PASTILLAS — ${new Date().toLocaleDateString("es-VE",{day:"numeric", month:"long", year:"numeric"})}\n${S.nombre ? "Paciente: " + S.nombre + "\n" : ""}\n`;
   for (const m of S.meds){ const fin = finDe(m); if (m.pausada || (fin && fin < hoy)) continue;
-    t += `• ${m.nombre}${m.dosis ? " (" + m.dosis + ")" : ""}\n   ${resumen(m)}${m.obs ? "\n   " + m.obs : ""}\n   Desde el ${fCorta(m.inicio)}\n`; }
+    t += `• ${m.nombre}${dosisTxt(m) ? " (" + dosisTxt(m) + ")" : ""}\n   ${resumen(m)}${m.obs ? "\n   " + m.obs : ""}${m.desc ? "\n   " + m.desc : ""}\n   Desde el ${fCorta(m.inicio)}\n`; }
   $("medicoTxt").textContent = t; $("medicoDlg").showModal();
 };
 $("mdX").onclick = () => $("medicoDlg").close();
